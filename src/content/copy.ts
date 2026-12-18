@@ -554,7 +554,7 @@ export const legal = {
   },
   refund: {
     title: "Refund Policy",
-    lastUpdated: "Last updated: November 1, 2026",
+    lastUpdated: "Last updated: December 17, 2026",
     intro: [
       "This policy applies to services offered by Medveczky Performance LLC through medveczkyperformance.com.",
     ],
@@ -570,7 +570,8 @@ export const legal = {
       {
         heading: "Performance Coaching and High Performance Coaching",
         paragraphs: [
-          "These programs begin after an individual application review. Fees, billing, cancellation and refunds for these programs are set out in your individual coaching agreement, which you receive for signature before coaching begins.",
+          "After we accept your application, we send you a payment link. Your first payment starts the program, and the monthly fee is then charged automatically on the same date each month. These programs require a minimum initial commitment of three (3) months, as described in Section 25 of our Terms of Service. Payments already made are not refunded, including for partial months. You can cancel at any time through the Stripe Customer Portal or by emailing erika@medveczkyperformance.com; cancellation stops future payments and takes effect at the end of the month already paid. If you cancel during the first three months, the payments for the rest of that period remain due, except where applicable law requires otherwise.",
+          "If we end the coaching relationship for reasons on our side, we will refund any payment made for a coaching period that has not yet started. This also applies during the initial three-month period, and in that case no further payments are due.",
         ],
       },
       {
