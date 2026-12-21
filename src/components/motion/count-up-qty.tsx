@@ -41,7 +41,16 @@ export function CountUpQty({ finalText, className }: CountUpQtyProps) {
       return;
     }
 
-    setDisplay(`0${qty.suffix}`);
+    // Keep the final value until the number is about to scroll into view, so
+    // readers that never scroll (crawlers, AI agents) still see real values.
+    const prep = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting || startedRef.current) return;
+        prep.disconnect();
+        setDisplay(`0${qty.suffix}`);
+      },
+      { threshold: 0, rootMargin: "0px 0px 25% 0px" },
+    );
 
     const obs = new IntersectionObserver(
       (entries) => {
@@ -70,8 +79,12 @@ export function CountUpQty({ finalText, className }: CountUpQtyProps) {
       { threshold: 0.35, rootMargin: "0px" },
     );
 
+    prep.observe(el);
     obs.observe(el);
-    return () => obs.disconnect();
+    return () => {
+      prep.disconnect();
+      obs.disconnect();
+    };
   }, [finalText]);
 
   if (!parsed) {
