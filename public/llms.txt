@@ -10,7 +10,8 @@
 
 ## How to start
 
-- Every athlete starts with an application: https://www.medveczkyperformance.com/apply
+- Performance Coaching and High Performance Coaching start with an application: https://www.medveczkyperformance.com/apply
+- The Technique Review is booked with the Book a Technique Review button on the Programs page: https://www.medveczkyperformance.com/pricing
 - Applicants must be at least 13. Applicants aged 13 to 17 must provide a parent or guardian's name and email.
 - Contact: erika@medveczkyperformance.com
 
@@ -19,7 +20,22 @@
 - [About Erika](https://www.medveczkyperformance.com/about): background, career and coaching approach
 - [Programs](https://www.medveczkyperformance.com/pricing): the three coaching options in detail
 - [Apply](https://www.medveczkyperformance.com/apply): the coaching application form
+- [Video Course](https://www.medveczkyperformance.com/video-course): the video course in preparation, with a waitlist
+- [Training Camps](https://www.medveczkyperformance.com/camps): future in-person camps in Gainesville, Georgia, with an interest list
 - [Speaking](https://www.medveczkyperformance.com/speaking): motivational speaking for companies and individuals
+
+## Payments and cancellation
+
+- Technique Review: a full refund is available if requested within 14 days of payment and before the video is submitted.
+- Performance Coaching and High Performance Coaching: after an application is accepted, a payment link is sent; the monthly fee is then charged automatically each month, with a 3-month minimum commitment.
+- Monthly coaching can be cancelled at any time through the Stripe Customer Portal or by email; cancellation takes effect at the end of the month already paid. If it is cancelled during the first three months, the payments for the rest of that period remain due, except where applicable law requires otherwise. Full details: [Refund Policy](https://www.medveczkyperformance.com/refund-policy)
+
+## Policies
+
+- [Terms of Service](https://www.medveczkyperformance.com/terms)
+- [Privacy Policy](https://www.medveczkyperformance.com/privacy)
+- [Refund Policy](https://www.medveczkyperformance.com/refund-policy)
+- [Medical Disclaimer](https://www.medveczkyperformance.com/medical-disclaimer)
 
 ## Coming later
 
