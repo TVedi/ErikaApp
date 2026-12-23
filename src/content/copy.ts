@@ -787,6 +787,19 @@ export const speakingInvite = {
 export const applyV2 = {
   requiredNote: "Fields marked with an asterisk (*) are required.",
 
+  /** The short Technique Review form, shown while its payment link is set. */
+  booking: {
+    title: "Book a Technique Review",
+    subtitle:
+      "Tell me where you are now. I'll show you what to change first.",
+    terms:
+      "I have read and agree to the Terms of Service, the Refund Policy and the Medical Disclaimer.",
+    termsPrompt:
+      "Please confirm you agree to the Terms of Service, the Refund Policy and the Medical Disclaimer.",
+    submit: "Continue to payment",
+    submitting: "Opening payment…",
+  },
+
   underThirteenNotice: {
     heading: "Athletes under 13",
     body: "Athletes under 13 cannot apply through this form. A parent or legal guardian must contact us directly, from their own email address, and we will take it from there.",
@@ -1040,6 +1053,14 @@ export const emails = {
     intro: "A new coaching application has arrived.",
     replyHint: "Reply to this email to reach the applicant directly.",
   },
+  /** Erika's notification for a Technique Review booking, sent before payment. */
+  bookingCoach: {
+    subjectPrefix: "Technique Review booking, payment not confirmed yet",
+    intro:
+      "A new Technique Review booking has arrived. The payment is not confirmed yet: Stripe sends a separate email as soon as it goes through.",
+    replyHint:
+      "Reply to this email to reach the athlete, or the parent if the athlete is under 18.",
+  },
   /** Erika's notification for an "Invite Erika to Speak" inquiry. */
   speakingCoach: {
     subjectPrefix: "New speaking inquiry",
@@ -1095,6 +1116,16 @@ export const emails = {
     body: [
       "{athlete} has submitted an application for coaching with Erika Medveczky.",
       "Because the athlete is under 18, you are named as the parent or guardian. Erika will be in touch to discuss whether the programme is the right fit, and nothing begins without your involvement.",
+      "If this was not expected, simply reply to this message and let us know.",
+    ],
+  },
+  /** The parent's message when a Technique Review is booked for ages 13 to 17. */
+  bookingGuardian: {
+    subject: "A Technique Review has been requested for {athlete}",
+    greeting: "Hi {name},",
+    body: [
+      "A Technique Review with Erika Medveczky has been requested for {athlete}.",
+      "Because the athlete is under 18, you are named as the parent or guardian. The agreement to our terms and the payment must come from you, and nothing begins without your involvement.",
       "If this was not expected, simply reply to this message and let us know.",
     ],
   },

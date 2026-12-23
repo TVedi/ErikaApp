@@ -48,6 +48,48 @@ const shortText = () => z.string().trim().min(1).max(200);
 const longText = () => z.string().trim().min(1).max(2000);
 const yesNo = () => z.enum(["yes", "no"]);
 
+/** Under 18: a parent's name, and an email that is not the athlete's own. */
+function requireGuardian(
+  data: {
+    athlete_age: number;
+    email: string;
+    guardian_name?: string;
+    guardian_email?: string;
+  },
+  ctx: z.RefinementCtx
+) {
+    const isMinor = data.athlete_age < 18;
+
+    if (isMinor && !data.guardian_name) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["guardian_name"],
+        message: "Guardian name is required when the athlete is under 18.",
+      });
+    }
+    if (isMinor && !data.guardian_email) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["guardian_email"],
+        message: "Guardian email is required when the athlete is under 18.",
+      });
+    }
+    if (
+      isMinor &&
+      data.guardian_email &&
+      data.email &&
+      data.guardian_email.trim().toLowerCase() ===
+        data.email.trim().toLowerCase()
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["guardian_email"],
+        message:
+          "The parent or guardian email must be different from the athlete's.",
+      });
+    }
+}
+
 export const applyFormSchema = z
   .object({
   full_name: z.string().trim().min(1).max(120),
@@ -90,36 +132,7 @@ export const applyFormSchema = z
   turnstile_token: z.string().optional(),
   })
   .superRefine((data, ctx) => {
-    const isMinor = data.athlete_age < 18;
-
-    if (isMinor && !data.guardian_name) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["guardian_name"],
-        message: "Guardian name is required when the athlete is under 18.",
-      });
-    }
-    if (isMinor && !data.guardian_email) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["guardian_email"],
-        message: "Guardian email is required when the athlete is under 18.",
-      });
-    }
-    if (
-      isMinor &&
-      data.guardian_email &&
-      data.email &&
-      data.guardian_email.trim().toLowerCase() ===
-        data.email.trim().toLowerCase()
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["guardian_email"],
-        message:
-          "The parent or guardian email must be different from the athlete's.",
-      });
-    }
+    requireGuardian(data, ctx);
     if (data.has_coach === "yes" && !data.additional_support) {
       ctx.addIssue({
         code: "custom",
@@ -144,3 +157,22 @@ export const applyFormSchema = z
   });
 
 export type ApplyFormInput = z.infer<typeof applyFormSchema>;
+
+/** The short Technique Review form, which continues to payment. */
+export const bookingFormSchema = z
+  .object({
+    full_name: applyFormSchema.shape.full_name,
+    email: applyFormSchema.shape.email,
+    location: applyFormSchema.shape.location,
+    athlete_age: applyFormSchema.shape.athlete_age,
+    guardian_name: applyFormSchema.shape.guardian_name,
+    guardian_email: applyFormSchema.shape.guardian_email,
+    athlete_level: applyFormSchema.shape.athlete_level,
+    service_interest: z.literal("technique_review"),
+    event_focus: applyFormSchema.shape.event_focus,
+    terms_accepted: z.literal(true),
+    privacy_consent: z.literal(true),
+    website: z.string().optional(),
+    turnstile_token: z.string().optional(),
+  })
+  .superRefine(requireGuardian);

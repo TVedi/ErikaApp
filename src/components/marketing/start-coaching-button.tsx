@@ -1,8 +1,4 @@
 import { LinkButton } from "@/components/ui/link-button";
-import {
-  getStartCoachingHref,
-  isExternalCheckout,
-} from "@/lib/marketing/cta";
 import { cta } from "@/content/copy";
 
 export function StartCoachingButton({
@@ -18,20 +14,16 @@ export function StartCoachingButton({
   label?: string;
   /** Pass "outline" for gold-outline CTAs (avoids coral default fill). */
   variant?: "default" | "outline" | "secondary" | "ghost" | "destructive" | "link";
-  /** Preselects the tier on /apply; ignored when a Stripe checkout link is set. */
+  /** Preselects the service on /apply. */
   service?: string;
 }) {
-  const baseHref = getStartCoachingHref();
-  const href =
-    service && baseHref === "/apply" ? `/apply?service=${service}` : baseHref;
-  const external = isExternalCheckout();
+  const href = service ? `/apply?service=${service}` : "/apply";
 
   return (
     <LinkButton
       href={href}
       size={size}
       variant={variant}
-      external={external}
       className={className ?? "btn-cta-primary"}
     >
       {label}

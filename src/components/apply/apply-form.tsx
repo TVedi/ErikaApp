@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Fragment, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { submitCoachingInquiry } from "@/app/actions/apply";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apply as applyCopy, applyV2 } from "@/content/copy";
+import { TECHNIQUE_REVIEW } from "@/lib/marketing/technique-review-payment";
 
 const REQUIRED_FIELDS: ReadonlySet<string> = new Set(applyV2.requiredFields);
 
@@ -22,7 +23,40 @@ const privacyParts = applyV2.consents.privacy.split(PRIVACY_LINK_TEXT);
 const MEDICAL_LINK_TEXT = "Medical Disclaimer";
 const medicalParts = applyV2.consents.medical.split(MEDICAL_LINK_TEXT);
 
+const TERMS_LINKS = [
+  { text: "Terms of Service", href: "/terms" },
+  { text: "Refund Policy", href: "/refund-policy" },
+  { text: MEDICAL_LINK_TEXT, href: "/medical-disclaimer" },
+] as const;
+
 type Option = { readonly value: string; readonly label: string };
+
+/** The short form's first checkbox: its sentence with the three pages linked. */
+function BookingTermsText() {
+  const parts = applyV2.booking.terms.split(
+    /(Terms of Service|Refund Policy|Medical Disclaimer)/
+  );
+  return (
+    <>
+      {parts.map((part, i) => {
+        const link = TERMS_LINKS.find((item) => item.text === part);
+        return link ? (
+          <Link
+            key={i}
+            href={link.href}
+            className="apply-inline-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {link.text}
+          </Link>
+        ) : (
+          <Fragment key={i}>{part}</Fragment>
+        );
+      })}
+    </>
+  );
+}
 
 function FieldLabel({
   htmlFor,
@@ -121,11 +155,17 @@ function SelectField({
   );
 }
 
+type ApplyFormProps = {
+  turnstileSiteKey?: string;
+  /** True while the Technique Review payment link is set on the server. */
+  bookingOpen?: boolean;
+};
+
 /**
  * useSearchParams on a prerendered route must sit inside a Suspense boundary,
  * otherwise `next build` fails on /apply.
  */
-export function ApplyForm(props: { turnstileSiteKey?: string }) {
+export function ApplyForm(props: ApplyFormProps) {
   return (
     <Suspense fallback={null}>
       <ApplyFormInner {...props} />
@@ -133,9 +173,14 @@ export function ApplyForm(props: { turnstileSiteKey?: string }) {
   );
 }
 
-function ApplyFormInner({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
+function ApplyFormInner({ turnstileSiteKey, bookingOpen }: ApplyFormProps) {
   const searchParams = useSearchParams();
   const presetService = searchParams.get("service") ?? "";
+  const [service, setService] = useState(
+    applyV2.coachingInterest.options.some((o) => o.value === presetService)
+      ? presetService
+      : ""
+  );
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [age, setAge] = useState("");
@@ -146,6 +191,19 @@ function ApplyFormInner({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
   const [applicantEmail, setApplicantEmail] = useState("");
   const [guardianEmail, setGuardianEmail] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
+
+  /** Short form: only the first sections, then payment. */
+  const isBooking = Boolean(bookingOpen) && service === TECHNIQUE_REVIEW;
+
+  // Coming back from the payment page with the browser's Back button can show
+  // this page as it was left, with the button still busy.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setLoading(false);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   const isMinor = age !== "" && Number(age) < 18;
   // The gate is closed until an age is given, not only when a low one is.
@@ -180,9 +238,14 @@ function ApplyFormInner({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
         ...Object.fromEntries(form.entries()),
         medical_disclaimer_accepted:
           form.get("medical_disclaimer_accepted") === "on",
+        terms_accepted: form.get("terms_accepted") === "on",
         privacy_consent: form.get("privacy_consent") === "on",
         turnstile_token: turnstileToken,
       });
+      if (result?.checkoutUrl) {
+        window.location.assign(result.checkoutUrl);
+        return;
+      }
       if (result?.error) {
         setError(result.error);
         setLoading(false);
@@ -362,7 +425,13 @@ function ApplyFormInner({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
             name="service_interest"
             required={isRequired("service_interest")}
             className="apply-select"
-            defaultValue={applyV2.coachingInterest.options.some((o) => o.value === presetService) ? presetService : ""}
+            value={service}
+            onChange={(e) => {
+              const next = e.target.value;
+              setService(next);
+              // Keeps the page heading, which reads the address, in step.
+              window.history.replaceState(null, "", next ? `/apply?service=${next}` : "/apply");
+            }}
           >
             <option value="">{SELECT_PLACEHOLDER}</option>
             {applyV2.coachingInterest.options.map((opt) => (
@@ -383,6 +452,8 @@ function ApplyFormInner({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
         />
       </section>
 
+      {!isBooking && (
+        <>
       <section className="apply-section" aria-labelledby="apply-performance-heading">
         <h2 id="apply-performance-heading" className="apply-section-title">{performance.title}</h2>
         <TextField name="best_500m" label={performance.fields.best500m} />
@@ -517,29 +588,46 @@ function ApplyFormInner({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
           rows={4}
         />
       </section>
+        </>
+      )}
 
       <div className="apply-consent">
-        <label className="apply-check-row apply-check-row-start">
-          <input
-            type="checkbox"
-            name="medical_disclaimer_accepted"
-            required={isRequired("medical_disclaimer_accepted")}
-            className="apply-checkbox"
-            {...englishPrompt("Please confirm you have read the Medical Disclaimer.")}
-          />
-          <span>
-            {medicalParts[0]}
-            <Link
-              href="/medical-disclaimer"
-              className="apply-inline-link"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {MEDICAL_LINK_TEXT}
-            </Link>
-            {medicalParts.slice(1).join(MEDICAL_LINK_TEXT)}
-          </span>
-        </label>
+        {isBooking ? (
+          <label key="terms" className="apply-check-row apply-check-row-start">
+            <input
+              type="checkbox"
+              name="terms_accepted"
+              required
+              className="apply-checkbox"
+              {...englishPrompt(applyV2.booking.termsPrompt)}
+            />
+            <span>
+              <BookingTermsText />
+            </span>
+          </label>
+        ) : (
+          <label key="medical" className="apply-check-row apply-check-row-start">
+            <input
+              type="checkbox"
+              name="medical_disclaimer_accepted"
+              required={isRequired("medical_disclaimer_accepted")}
+              className="apply-checkbox"
+              {...englishPrompt("Please confirm you have read the Medical Disclaimer.")}
+            />
+            <span>
+              {medicalParts[0]}
+              <Link
+                href="/medical-disclaimer"
+                className="apply-inline-link"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {MEDICAL_LINK_TEXT}
+              </Link>
+              {medicalParts.slice(1).join(MEDICAL_LINK_TEXT)}
+            </span>
+          </label>
+        )}
         <label className="apply-check-row apply-check-row-start">
           <input
             type="checkbox"
@@ -580,14 +668,22 @@ function ApplyFormInner({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
         <TurnstileWidget siteKey={turnstileSiteKey} onToken={setTurnstileToken} />
       )}
 
-      <p className="apply-no-guarantee">{applyV2.noGuaranteeNotice}</p>
+      {!isBooking && (
+        <p className="apply-no-guarantee">{applyV2.noGuaranteeNotice}</p>
+      )}
 
       <div role="alert" aria-live="assertive">
         {error && <p className="apply-error">{error}</p>}
       </div>
 
       <Button type="submit" disabled={loading || guardianEmailClashes} className="w-full btn-cta-primary apply-submit">
-        {loading ? applyCopy.submitting : applyCopy.submit}
+        {isBooking
+          ? loading
+            ? applyV2.booking.submitting
+            : applyV2.booking.submit
+          : loading
+            ? applyCopy.submitting
+            : applyCopy.submit}
       </Button>
         </>
       )}

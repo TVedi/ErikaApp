@@ -6,12 +6,23 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isAllowedRequestOrigin } from "@/lib/security/origin-check";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { isTurnstileEnabled, verifyTurnstileToken } from "@/lib/security/turnstile";
-import { applyFormSchema } from "@/lib/validation/apply-form";
-import { sendApplicationEmails } from "@/lib/email/notify";
+import { applyFormSchema, bookingFormSchema } from "@/lib/validation/apply-form";
+import { sendApplicationEmails, sendBookingEmails } from "@/lib/email/notify";
 import { areApplicationsOpen } from "@/lib/enrollment";
-import { apply } from "@/content/copy";
+import {
+  TECHNIQUE_REVIEW,
+  getTechniqueReviewPaymentLink,
+  techniqueReviewCheckoutUrl,
+} from "@/lib/marketing/technique-review-payment";
+import { apply, applyV2 } from "@/content/copy";
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
+
+/**
+ * Saved with every booking: what the first checkbox said. The row's created_at
+ * is the time it was accepted.
+ */
+const BOOKING_NOTE = `Technique Review booking, sent to payment. Accepted on the form: "${applyV2.booking.terms}"`;
 
 function getClientIp(headerStore: Headers): string {
   return (
@@ -23,7 +34,7 @@ function getClientIp(headerStore: Headers): string {
 
 export async function submitCoachingInquiry(
   raw: Record<string, unknown>
-): Promise<{ error?: string }> {
+): Promise<{ error?: string; checkoutUrl?: string }> {
   const headerStore = await headers();
 
   if (!isAllowedRequestOrigin(headerStore)) {
@@ -46,6 +57,11 @@ export async function submitCoachingInquiry(
       length: raw.website.trim().length,
     });
     redirect("/thank-you");
+  }
+
+  const paymentLink = getTechniqueReviewPaymentLink();
+  if (paymentLink && raw.service_interest === TECHNIQUE_REVIEW) {
+    return bookTechniqueReview(raw, paymentLink);
   }
 
   const parsed = applyFormSchema.safeParse(raw);
@@ -123,4 +139,80 @@ export async function submitCoachingInquiry(
   }
 
   redirect("/thank-you");
+}
+
+/** Saves the short form's answers and returns the payment page to open next. */
+async function bookTechniqueReview(
+  raw: Record<string, unknown>,
+  paymentLink: string
+): Promise<{ error?: string; checkoutUrl?: string }> {
+  const parsed = bookingFormSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { error: GENERIC_ERROR };
+  }
+
+  const data = parsed.data;
+
+  if (isTurnstileEnabled()) {
+    const valid = await verifyTurnstileToken(data.turnstile_token ?? "");
+    if (!valid) {
+      return { error: GENERIC_ERROR };
+    }
+  }
+
+  const isMinor = data.athlete_age < 18;
+  const guardianName = isMinor ? data.guardian_name || null : null;
+  const guardianEmail = isMinor ? data.guardian_email || null : null;
+
+  try {
+    const supabase = createAdminClient();
+    const { data: saved, error } = await supabase
+      .from("coaching_inquiries")
+      .insert({
+        full_name: data.full_name,
+        email: data.email,
+        location: data.location,
+        athlete_age: data.athlete_age,
+        guardian_name: guardianName,
+        guardian_email: guardianEmail,
+        athlete_level: data.athlete_level,
+        service_interest: data.service_interest,
+        event_focus: data.event_focus,
+        message: BOOKING_NOTE,
+        medical_disclaimer_accepted: true,
+        privacy_consent: true,
+        status: "new",
+      })
+      .select("id")
+      .single();
+
+    if (error || !saved) {
+      console.error("technique_review booking insert failed", {
+        code: error?.code,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+      });
+      return { error: GENERIC_ERROR };
+    }
+
+    await sendBookingEmails({
+      ...data,
+      guardian_name: guardianName,
+      guardian_email: guardianEmail,
+    });
+
+    return {
+      checkoutUrl: techniqueReviewCheckoutUrl(paymentLink, {
+        // Under 18 the parent pays, so the receipt goes to the parent.
+        email: guardianEmail ?? data.email,
+        bookingId: String(saved.id),
+      }),
+    };
+  } catch (err) {
+    console.error("technique_review booking threw", {
+      message: err instanceof Error ? err.message : String(err),
+    });
+    return { error: GENERIC_ERROR };
+  }
 }

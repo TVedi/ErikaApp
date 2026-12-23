@@ -129,23 +129,30 @@ function applicantMessage(fullName: string): Message {
   };
 }
 
-function guardianMessage(guardianName: string, athleteName: string): Message {
+function guardianMessage(
+  guardianName: string,
+  athleteName: string,
+  copy: { greeting: string; body: readonly string[] } = emails.guardian
+): Message {
   return {
     greeting: guardianName
-      ? emails.guardian.greeting.replace("{name}", guardianName)
+      ? copy.greeting.replace("{name}", guardianName)
       : "Hello,",
-    paragraphs: emails.guardian.body.map((paragraph) =>
+    paragraphs: copy.body.map((paragraph) =>
       paragraph.replace("{athlete}", athleteName)
     ),
   };
 }
 
-function coachText(data: Record<string, unknown>): string {
+function coachText(
+  data: Record<string, unknown>,
+  copy: { intro: string; replyHint: string } = emails.coach
+): string {
   const lines = FIELDS.flatMap((field) => {
     const value = displayValue(field, data[field.name]);
     return value === null ? [] : [`${field.label}: ${value}`];
   });
-  return [emails.coach.intro, "", ...lines, "", emails.coach.replyHint].join("\n");
+  return [copy.intro, "", ...lines, "", copy.replyHint].join("\n");
 }
 
 type EmailPayload = {
@@ -275,6 +282,66 @@ export async function sendApplicationEmails(
     }
   } catch (err) {
     console.error("application emails failed", {
+      message: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
+/**
+ * A Technique Review booking, sent before the athlete reaches the payment page.
+ * Erika gets the answers, marked as not paid yet; for ages 13 to 17 the parent
+ * is told as well. The athlete gets nothing here: Stripe sends the receipt once
+ * the payment goes through. Never throws, for the same reason as above.
+ */
+export async function sendBookingEmails(
+  data: Record<string, unknown>
+): Promise<void> {
+  try {
+    const apiKey = process.env.RESEND_API_KEY?.trim();
+    const notifyEmail = process.env.NOTIFY_EMAIL?.trim();
+    if (!apiKey || !notifyEmail) {
+      console.warn("booking emails skipped: RESEND_API_KEY or NOTIFY_EMAIL is not set");
+      return;
+    }
+
+    const from = senderAddress();
+    if (!from) {
+      console.warn("booking emails skipped: NEXT_PUBLIC_SITE_URL is missing or invalid");
+      return;
+    }
+
+    const send = createSender(apiKey, from);
+    const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+    const fullName = text(data.full_name);
+    const guardianEmail = text(data.guardian_email);
+
+    await Promise.all([
+      attempt("booking coach notification", () =>
+        send({
+          to: notifyEmail,
+          subject: `${emails.bookingCoach.subjectPrefix} - ${fullName}`,
+          text: coachText(data, emails.bookingCoach),
+          replyTo: guardianEmail || text(data.email) || notifyEmail,
+        })
+      ),
+      attempt("booking guardian notification", async () => {
+        if (!guardianEmail) return;
+        const message = guardianMessage(
+          text(data.guardian_name),
+          fullName,
+          emails.bookingGuardian
+        );
+        await send({
+          to: guardianEmail,
+          subject: emails.bookingGuardian.subject.replace("{athlete}", fullName),
+          text: messageText(message),
+          html: messageHtml(message),
+          replyTo: notifyEmail,
+        });
+      }),
+    ]);
+  } catch (err) {
+    console.error("booking emails failed", {
       message: err instanceof Error ? err.message : String(err),
     });
   }

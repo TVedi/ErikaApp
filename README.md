@@ -209,25 +209,20 @@ Future implementation should support:
 
 Phase 1 core platform does **not** include Stripe Billing, SDK, webhooks, or automatic subscription unlock.
 
-The **marketing launch** branch adds a public **Stripe Payment Link** URL only via `NEXT_PUBLIC_STRIPE_STARTER_PAYMENT_LINK`. This is manual checkout — not full Stripe integration. Full Stripe Billing/webhook integration remains a later phase.
+The **marketing launch** branch uses a public **Stripe Payment Link** for the Technique Review only, via `STRIPE_TECHNIQUE_REVIEW_PAYMENT_LINK`. While it is empty, the Technique Review uses the full application form. Once it is set, `/apply?service=technique_review` shows a short form, saves the answers, and continues to the payment page. Every other service keeps the full application. This is not a full Stripe integration; Billing/webhook integration remains a later phase.
 
 | Variable | Description |
 |----------|-------------|
 | `NEXT_PUBLIC_SUPABASE_URL` | Required for public pages that fetch `coach_credentials` / `camps` at render time |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key (public pages) |
-| `NEXT_PUBLIC_STRIPE_STARTER_PAYMENT_LINK` | Public Stripe hosted checkout URL for “Start Coaching” |
-| `NEXT_PUBLIC_STARTER_PRICE_LABEL` | Optional price display (e.g. `$99`) |
+| `STRIPE_TECHNIQUE_REVIEW_PAYMENT_LINK` | Stripe Payment Link for the Technique Review; empty keeps the full application form |
 | `NEXT_PUBLIC_SITE_URL` | Production URL for Origin checks on `/apply` |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only — required for `/apply` coaching inquiry inserts |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Optional Cloudflare Turnstile |
 
-**Important:** `NEXT_PUBLIC_*` values are baked at **build time** in Next.js. After setting the Stripe link in Vercel, **redeploy** for the CTA to update.
+**Important:** `/apply` is built ahead of time. After setting or clearing the Stripe link in Vercel, **redeploy**.
 
-Configure the Stripe Payment Link success URL to:
-
-`https://YOUR_DOMAIN/welcome`
-
-`/welcome` is a post-checkout informational return page only — it does not verify payment, unlock the dashboard, or update subscriptions.
+The confirmation after payment is shown by Stripe itself (set on the Payment Link), so no success URL is needed.
 
 ### Vercel preview readiness
 

@@ -132,6 +132,7 @@ export function VideoAnalysisSection() {
               <StartCoachingButton
                 size="sm"
                 label={launch.videoSection.ctaLabel}
+                service="technique_review"
                 className="btn-cta-primary w-full sm:w-auto"
               />
             </MarketingCtaReveal>
