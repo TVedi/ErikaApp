@@ -186,6 +186,9 @@ export const launch = {
       "Credentials below are loaded from the database and editable without code changes.",
   },
   testimonials: {
+    // Hidden on the home page until there are real athlete stories to show.
+    // Set to true to bring the section back; nothing else needs to change.
+    visible: false as boolean,
     title: "Athlete stories",
   },
   videoCourseLoading: "Video Course loading ...",

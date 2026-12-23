@@ -64,20 +64,22 @@ export default function HomePage() {
 
       <VideoCourseLoadingSection />
 
-      {/* Athlete stories — swapped from above final CTA slot */}
-      <section
-        data-home-section="stories"
-        className="section-emerald-surface section-screen section-screen-center section-pad relative w-full"
-      >
-        <div className="section-screen-inner mx-auto flex max-w-6xl flex-col items-center justify-center px-4 text-center sm:px-6">
-          <ScrollReveal>
-            <h2 className="font-display text-2xl font-medium italic text-accent-coral sm:text-3xl lg:text-4xl">
-              {launch.testimonials.title}
-            </h2>
-          </ScrollReveal>
-        </div>
-        <PremiumSectionDivider />
-      </section>
+      {/* Athlete stories — switched on and off by launch.testimonials.visible in copy.ts */}
+      {launch.testimonials.visible ? (
+        <section
+          data-home-section="stories"
+          className="section-emerald-surface section-screen section-screen-center section-pad relative w-full"
+        >
+          <div className="section-screen-inner mx-auto flex max-w-6xl flex-col items-center justify-center px-4 text-center sm:px-6">
+            <ScrollReveal>
+              <h2 className="font-display text-2xl font-medium italic text-accent-coral sm:text-3xl lg:text-4xl">
+                {launch.testimonials.title}
+              </h2>
+            </ScrollReveal>
+          </div>
+          <PremiumSectionDivider />
+        </section>
+      ) : null}
 
       {/* FAQ */}
       <section
