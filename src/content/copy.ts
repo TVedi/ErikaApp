@@ -1019,7 +1019,7 @@ export const applyV2 = {
 
   consents: {
     terms:
-      "I have read and agree to the Terms of Service, the Refund Policy and the Medical Disclaimer.",
+      "I have read and agree to the Terms of Service, the Refund Policy, including the EU right of withdrawal, and the Medical Disclaimer.",
     termsPrompt:
       "Please confirm you agree to the Terms of Service, the Refund Policy and the Medical Disclaimer.",
     privacy:
