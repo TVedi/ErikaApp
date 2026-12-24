@@ -20,6 +20,7 @@ const DOCUMENT_LINKS = [
   { text: "Privacy Policy", href: "/privacy" },
   { text: "Refund Policy", href: "/refund-policy" },
   { text: "Medical Disclaimer", href: "/medical-disclaimer" },
+  { text: "Withdraw from Contract", href: "/withdraw" },
   {
     text: "erika@medveczkyperformance.com",
     href: "mailto:erika@medveczkyperformance.com",

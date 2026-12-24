@@ -20,20 +20,18 @@ function isRequired(name: string) {
 const SELECT_PLACEHOLDER = "Select an option";
 const PRIVACY_LINK_TEXT = "Privacy Policy";
 const privacyParts = applyV2.consents.privacy.split(PRIVACY_LINK_TEXT);
-const MEDICAL_LINK_TEXT = "Medical Disclaimer";
-const medicalParts = applyV2.consents.medical.split(MEDICAL_LINK_TEXT);
 
 const TERMS_LINKS = [
   { text: "Terms of Service", href: "/terms" },
   { text: "Refund Policy", href: "/refund-policy" },
-  { text: MEDICAL_LINK_TEXT, href: "/medical-disclaimer" },
+  { text: "Medical Disclaimer", href: "/medical-disclaimer" },
 ] as const;
 
 type Option = { readonly value: string; readonly label: string };
 
-/** The short form's first checkbox: its sentence with the three pages linked. */
-function BookingTermsText() {
-  const parts = applyV2.booking.terms.split(
+/** The first checkbox: its sentence with the three pages linked. */
+function TermsText() {
+  const parts = applyV2.consents.terms.split(
     /(Terms of Service|Refund Policy|Medical Disclaimer)/
   );
   return (
@@ -592,42 +590,18 @@ function ApplyFormInner({ turnstileSiteKey, bookingOpen }: ApplyFormProps) {
       )}
 
       <div className="apply-consent">
-        {isBooking ? (
-          <label key="terms" className="apply-check-row apply-check-row-start">
-            <input
-              type="checkbox"
-              name="terms_accepted"
-              required
-              className="apply-checkbox"
-              {...englishPrompt(applyV2.booking.termsPrompt)}
-            />
-            <span>
-              <BookingTermsText />
-            </span>
-          </label>
-        ) : (
-          <label key="medical" className="apply-check-row apply-check-row-start">
-            <input
-              type="checkbox"
-              name="medical_disclaimer_accepted"
-              required={isRequired("medical_disclaimer_accepted")}
-              className="apply-checkbox"
-              {...englishPrompt("Please confirm you have read the Medical Disclaimer.")}
-            />
-            <span>
-              {medicalParts[0]}
-              <Link
-                href="/medical-disclaimer"
-                className="apply-inline-link"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {MEDICAL_LINK_TEXT}
-              </Link>
-              {medicalParts.slice(1).join(MEDICAL_LINK_TEXT)}
-            </span>
-          </label>
-        )}
+        <label className="apply-check-row apply-check-row-start">
+          <input
+            type="checkbox"
+            name={isBooking ? "terms_accepted" : "medical_disclaimer_accepted"}
+            required
+            className="apply-checkbox"
+            {...englishPrompt(applyV2.consents.termsPrompt)}
+          />
+          <span>
+            <TermsText />
+          </span>
+        </label>
         <label className="apply-check-row apply-check-row-start">
           <input
             type="checkbox"

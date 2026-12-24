@@ -134,6 +134,7 @@ const legalLinks = [
   { href: "/privacy", label: footer.privacy },
   { href: "/refund-policy", label: footer.refund },
   { href: "/medical-disclaimer", label: footer.medical },
+  { href: "/withdraw", label: footer.withdraw },
 ] as const;
 
 export function SiteFooter() {
@@ -191,7 +192,14 @@ export function SiteFooter() {
                     ·
                   </span>
                 ) : null}
-                <Link href={item.href} className="footer-legal-link">
+                <Link
+                  href={item.href}
+                  className={
+                    item.href === "/withdraw"
+                      ? "footer-legal-link footer-legal-link-withdraw"
+                      : "footer-legal-link"
+                  }
+                >
                   {item.label}
                 </Link>
               </span>

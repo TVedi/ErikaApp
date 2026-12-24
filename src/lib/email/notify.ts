@@ -1,4 +1,11 @@
-import { applyV2, brand, emails, speakingInvite, waitlist } from "@/content/copy";
+import {
+  applyV2,
+  brand,
+  emails,
+  speakingInvite,
+  waitlist,
+  withdrawal,
+} from "@/content/copy";
 import { confirmationHtml } from "@/lib/email/confirmation-html";
 import type { WaitlistInterest } from "@/lib/waitlist-interests";
 
@@ -164,9 +171,9 @@ type EmailPayload = {
   replyTo: string;
 };
 
-/** The single Resend request every message goes through. */
+/** The single Resend request every message goes through. True when accepted. */
 function createSender(apiKey: string, from: string) {
-  return async (payload: EmailPayload): Promise<void> => {
+  return async (payload: EmailPayload): Promise<boolean> => {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -194,10 +201,11 @@ function createSender(apiKey: string, from: string) {
         body: await res.text(),
       });
     }
+    return res.ok;
   };
 }
 
-async function attempt(label: string, task: () => Promise<void>): Promise<void> {
+async function attempt(label: string, task: () => Promise<unknown>): Promise<void> {
   try {
     await task();
   } catch (err) {
@@ -572,5 +580,94 @@ export async function sendSpeakingInquiryEmails(
     console.error("speaking emails failed", {
       message: err instanceof Error ? err.message : String(err),
     });
+  }
+}
+
+type WithdrawalNotice = {
+  full_name: string;
+  email: string;
+  service: string;
+  payment_date?: string;
+};
+
+/** Withdrawal notice, in form order. Every label is read from withdrawal. */
+const WITHDRAWAL_FIELDS: readonly FieldSpec[] = [
+  { name: "full_name", label: withdrawal.fields.fullName },
+  { name: "email", label: withdrawal.fields.email },
+  {
+    name: "service",
+    label: withdrawal.fields.service,
+    options: withdrawal.serviceOptions,
+  },
+  { name: "payment_date", label: withdrawal.fields.paymentDate.replace(" (optional)", "") },
+];
+
+/**
+ * Sends Erika the withdrawal notice and the customer its receipt, with the
+ * content and the time of arrival, as EU law requires. The notice is not saved
+ * anywhere else, so this returns false when Erika's copy could not be sent and
+ * the form then asks the customer to email the notice instead.
+ */
+export async function sendWithdrawalEmails(
+  data: WithdrawalNotice,
+  receivedAt: string
+): Promise<boolean> {
+  try {
+    const apiKey = process.env.RESEND_API_KEY?.trim();
+    const notifyEmail = process.env.NOTIFY_EMAIL?.trim();
+    const from = senderAddress();
+    if (!apiKey || !notifyEmail || !from) {
+      console.error("withdrawal emails not configured");
+      return false;
+    }
+
+    const send = createSender(apiKey, from);
+    const values: Record<string, unknown> = data;
+    const lines = WITHDRAWAL_FIELDS.flatMap((field) => {
+      const value = displayValue(field, values[field.name]);
+      return value === null ? [] : [`${field.label}: ${value}`];
+    });
+    const service = displayValue(WITHDRAWAL_FIELDS[2], data.service) ?? data.service;
+    const copy = emails.withdrawalCoach;
+
+    const delivered = await send({
+      to: notifyEmail,
+      subject: `${copy.subjectPrefix} - ${data.full_name}, ${service}`,
+      text: [
+        copy.intro,
+        "",
+        `${copy.receivedLabel}: ${receivedAt}`,
+        ...lines,
+        "",
+        copy.replyHint,
+      ].join("\n"),
+      replyTo: data.email,
+    });
+    if (!delivered) return false;
+
+    const message: Message = {
+      greeting: emails.withdrawal.greeting.replace("{name}", data.full_name),
+      paragraphs: [
+        emails.withdrawal.received.replace("{time}", receivedAt),
+        withdrawal.review.statement,
+        ...lines,
+        emails.withdrawal.outro,
+      ],
+    };
+    await attempt("withdrawal receipt", () =>
+      send({
+        to: data.email,
+        subject: emails.withdrawal.subject,
+        text: messageText(message),
+        html: messageHtml(message),
+        replyTo: notifyEmail,
+      })
+    );
+    return true;
+  } catch (err) {
+    console.error("withdrawal emails failed", {
+      message: err instanceof Error ? err.message : String(err),
+    });
+    return false;
   }
 }

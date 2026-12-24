@@ -22,7 +22,7 @@ const GENERIC_ERROR = "Something went wrong. Please try again.";
  * Saved with every booking: what the first checkbox said. The row's created_at
  * is the time it was accepted.
  */
-const BOOKING_NOTE = `Technique Review booking, sent to payment. Accepted on the form: "${applyV2.booking.terms}"`;
+const BOOKING_NOTE = `Technique Review booking, sent to payment. Accepted on the form: "${applyV2.consents.terms}"`;
 
 function getClientIp(headerStore: Headers): string {
   return (

@@ -557,7 +557,7 @@ export const legal = {
   },
   refund: {
     title: "Refund Policy",
-    lastUpdated: "Last updated: December 17, 2026",
+    lastUpdated: "Last updated: December 23, 2026",
     intro: [
       "This policy applies to services offered by Medveczky Performance LLC through medveczkyperformance.com.",
     ],
@@ -581,6 +581,13 @@ export const legal = {
         heading: "Training Camps",
         paragraphs: [
           "Payment and cancellation terms for training camps will be provided at the time of registration.",
+        ],
+      },
+      {
+        heading: "European Union Consumers",
+        paragraphs: [
+          "If you are a consumer living in the European Union, you can withdraw from your purchase within 14 days of payment. Use the Withdraw from Contract page or email erika@medveczkyperformance.com. We send your refund to the original payment method within 14 days.",
+          "After the 14 days, the rest of this policy applies, including the three-month minimum commitment.",
         ],
       },
       {
@@ -690,6 +697,53 @@ export const footer = {
   privacy: "Privacy",
   refund: "Refund Policy",
   medical: "Medical Disclaimer",
+  /** EU law asks for a clearly labelled, easy to find link with these words. */
+  withdraw: "Withdraw from contract (EU)",
+};
+
+/** /withdraw: the withdrawal form EU law requires for online purchases. */
+export const withdrawal = {
+  title: "Withdraw from Contract",
+  intro:
+    "For consumers living in the European Union, within 14 days of payment. The details are in our Refund Policy.",
+  fields: {
+    fullName: "Full name",
+    email: "Email used for the purchase",
+    service: "Service",
+    paymentDate: "Payment date (optional)",
+  },
+  serviceOptions: [
+    { value: "technique_review", label: "Technique Review" },
+    { value: "performance_coaching", label: "Performance Coaching" },
+    { value: "high_performance_coaching", label: "High Performance Coaching" },
+  ],
+  next: "Continue",
+  review: {
+    title: "Check your details",
+    statement: "I withdraw from my contract for the following service:",
+    confirm: "Confirm withdrawal",
+    confirming: "Sending…",
+    back: "Back",
+  },
+  done: {
+    title: "Withdrawal notice received",
+    body: "Received on {time}. We have sent a confirmation to {email}.",
+  },
+  error:
+    "Your notice could not be sent. Please email it to erika@medveczkyperformance.com.",
+  /** The model form from Annex I(B) of Directive 2011/83/EU. */
+  modelForm: {
+    title: "Model withdrawal form",
+    note: "You can also copy this form and send it by email.",
+    lines: [
+      "To Medveczky Performance LLC, 8735 Dunwoody Place STE R, Atlanta, GA 30350, USA, erika@medveczkyperformance.com:",
+      "I hereby give notice that I withdraw from my contract for the provision of the following service:",
+      "Ordered on:",
+      "Name of consumer:",
+      "Address of consumer:",
+      "Date:",
+    ],
+  },
 };
 
 export const nav = {
@@ -795,10 +849,6 @@ export const applyV2 = {
     title: "Book a Technique Review",
     subtitle:
       "Tell me where you are now. I'll show you what to change first.",
-    terms:
-      "I have read and agree to the Terms of Service, the Refund Policy and the Medical Disclaimer.",
-    termsPrompt:
-      "Please confirm you agree to the Terms of Service, the Refund Policy and the Medical Disclaimer.",
     submit: "Continue to payment",
     submitting: "Opening payment…",
   },
@@ -963,7 +1013,10 @@ export const applyV2 = {
   },
 
   consents: {
-    medical: "I have read and understand the Medical Disclaimer.",
+    terms:
+      "I have read and agree to the Terms of Service, the Refund Policy and the Medical Disclaimer.",
+    termsPrompt:
+      "Please confirm you agree to the Terms of Service, the Refund Policy and the Medical Disclaimer.",
     privacy:
       "I consent to Medveczky Performance processing my information to respond to this inquiry. See our Privacy Policy.",
   },
@@ -1063,6 +1116,21 @@ export const emails = {
       "A new Technique Review booking has arrived. The payment is not confirmed yet: Stripe sends a separate email as soon as it goes through.",
     replyHint:
       "Reply to this email to reach the athlete, or the parent if the athlete is under 18.",
+  },
+  /** Receipt for a withdrawal notice from /withdraw. It confirms arrival only. */
+  withdrawal: {
+    subject: "Your withdrawal notice has been received",
+    greeting: "Hi {name},",
+    received: "We received the following withdrawal notice on {time}.",
+    outro: "This message confirms receipt. We will review the notice and reply by email.",
+  },
+  /** Erika's notification for a withdrawal notice. */
+  withdrawalCoach: {
+    subjectPrefix: "Withdrawal notice (EU)",
+    intro:
+      "A withdrawal notice has arrived. It is valid if the customer is a consumer living in the EU and paid within the last 14 days. A valid notice must be refunded within 14 days of today. If work has already been delivered, ask the lawyer whether part of the fee can be kept.",
+    receivedLabel: "Received",
+    replyHint: "Reply to this email to reach the customer directly.",
   },
   /** Erika's notification for an "Invite Erika to Speak" inquiry. */
   speakingCoach: {
