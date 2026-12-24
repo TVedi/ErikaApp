@@ -9,7 +9,14 @@ import { Label } from "@/components/ui/label";
 import { withdrawal } from "@/content/copy";
 
 const f = withdrawal.fields;
-const EMPTY = { full_name: "", email: "", service: "", payment_date: "", website: "" };
+const EMPTY = {
+  full_name: "",
+  email: "",
+  service: "",
+  payment_date: "",
+  payment_reference: "",
+  website: "",
+};
 type Step = "form" | "review" | "done";
 
 function FieldLabel({
@@ -91,6 +98,7 @@ export function WithdrawalForm({ turnstileSiteKey }: { turnstileSiteKey?: string
     [f.fullName, values.full_name],
     [f.email, values.email],
     [f.paymentDate.replace(" (optional)", ""), values.payment_date],
+    [f.paymentReference.replace(" (optional)", ""), values.payment_reference],
   ].filter(([, value]) => value);
 
   return (
@@ -136,6 +144,22 @@ export function WithdrawalForm({ turnstileSiteKey }: { turnstileSiteKey?: string
               }}
               className="apply-field"
             />
+          </div>
+          <div className="space-y-2">
+            <FieldLabel htmlFor="payment_reference">{f.paymentReference}</FieldLabel>
+            <Input
+              id="payment_reference"
+              name="payment_reference"
+              maxLength={100}
+              autoComplete="off"
+              aria-describedby="payment_reference-hint"
+              value={values.payment_reference}
+              onChange={update}
+              className="apply-field"
+            />
+            <p id="payment_reference-hint" className="text-sm text-muted-foreground">
+              {withdrawal.referenceHint}
+            </p>
           </div>
           {/* Honeypot for bots, never shown to a person. */}
           <div hidden>

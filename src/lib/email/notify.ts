@@ -588,6 +588,7 @@ type WithdrawalNotice = {
   email: string;
   service: string;
   payment_date?: string;
+  payment_reference?: string;
 };
 
 /** Withdrawal notice, in form order. Every label is read from withdrawal. */
@@ -600,6 +601,10 @@ const WITHDRAWAL_FIELDS: readonly FieldSpec[] = [
     options: withdrawal.serviceOptions,
   },
   { name: "payment_date", label: withdrawal.fields.paymentDate.replace(" (optional)", "") },
+  {
+    name: "payment_reference",
+    label: withdrawal.fields.paymentReference.replace(" (optional)", ""),
+  },
 ];
 
 /**

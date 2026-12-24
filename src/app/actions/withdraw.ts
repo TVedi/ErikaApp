@@ -30,14 +30,15 @@ export async function submitWithdrawal(
   const parsed = withdrawalSchema.safeParse(raw);
   if (!parsed.success || parsed.data.website?.trim()) return failed;
 
-  const { full_name, email, service, payment_date, turnstile_token } = parsed.data;
+  const { full_name, email, service, payment_date, payment_reference, turnstile_token } =
+    parsed.data;
   if (isTurnstileEnabled() && !(await verifyTurnstileToken(turnstile_token ?? ""))) {
     return failed;
   }
 
   const receivedAt = formatReceivedAt(new Date());
   const delivered = await sendWithdrawalEmails(
-    { full_name, email, service, payment_date },
+    { full_name, email, service, payment_date, payment_reference },
     receivedAt
   );
   return delivered ? { receivedAt } : failed;

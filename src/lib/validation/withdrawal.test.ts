@@ -25,6 +25,16 @@ describe("withdrawalSchema", () => {
     expect(withdrawalSchema.safeParse({ ...notice, payment_date: undefined }).success).toBe(true);
   });
 
+  it("takes an optional payment reference of a sensible length", () => {
+    expect(
+      withdrawalSchema.safeParse({ ...notice, payment_reference: " 1234-5678 " }).data
+        ?.payment_reference
+    ).toBe("1234-5678");
+    expect(
+      withdrawalSchema.safeParse({ ...notice, payment_reference: "x".repeat(101) }).success
+    ).toBe(false);
+  });
+
   it("needs a name, a valid email and a known service", () => {
     expect(withdrawalSchema.safeParse({ ...notice, full_name: " " }).success).toBe(false);
     expect(withdrawalSchema.safeParse({ ...notice, email: "anna" }).success).toBe(false);

@@ -28,6 +28,9 @@ export default function WithdrawPage() {
             </Link>
             {introParts.slice(1).join(REFUND_LINK_TEXT)}
           </p>
+          <p className="mt-3 text-muted-foreground leading-relaxed">
+            {withdrawal.acknowledgement}
+          </p>
 
           <div className="premium-card apply-form-card mt-8">
             <WithdrawalForm turnstileSiteKey={turnstileSiteKey || undefined} />

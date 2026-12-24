@@ -29,6 +29,7 @@
 - Technique Review: a full refund is available if requested within 14 days of payment and before the video is submitted.
 - Performance Coaching and High Performance Coaching: after an application is accepted, a payment link is sent; the monthly fee is then charged automatically each month, with a 3-month minimum commitment.
 - Monthly coaching can be cancelled at any time through the Stripe Customer Portal or by email; cancellation takes effect at the end of the month already paid. If it is cancelled during the first three months, the payments for the rest of that period remain due, except where applicable law requires otherwise. Full details: [Refund Policy](https://www.medveczkyperformance.com/refund-policy)
+- Consumers living in the European Union can withdraw within 14 days after the contract is concluded and are refunded in full: [Withdraw from Contract](https://www.medveczkyperformance.com/withdraw). The European Union section of the Refund Policy has the details.
 
 ## Policies
 

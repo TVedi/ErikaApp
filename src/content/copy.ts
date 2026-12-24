@@ -586,8 +586,9 @@ export const legal = {
       {
         heading: "European Union Consumers",
         paragraphs: [
-          "If you are a consumer living in the European Union, you can withdraw from your purchase within 14 days of payment. Use the Withdraw from Contract page or email erika@medveczkyperformance.com. We send your refund to the original payment method within 14 days.",
-          "After the 14 days, the rest of this policy applies, including the three-month minimum commitment.",
+          "If you are a consumer living in the European Union, you can withdraw from your contract within 14 days after it is concluded, without giving a reason. A coaching contract is concluded when we have accepted your application in writing and received your first payment. A Technique Review contract is concluded when we receive your payment. Monthly renewals do not start a new withdrawal period.",
+          "To withdraw, use the Withdraw from Contract page or email erika@medveczkyperformance.com. We refund every payment made under the contract within 14 days of receiving your withdrawal, to the original payment method and free of charge. Future charges stop.",
+          "If this section conflicts with the rest of this policy or with our Terms of Service, this section applies. After the 14 days, the rest of this policy applies, including the three-month minimum commitment.",
         ],
       },
       {
@@ -705,13 +706,17 @@ export const footer = {
 export const withdrawal = {
   title: "Withdraw from Contract",
   intro:
-    "For consumers living in the European Union, within 14 days of payment. The details are in our Refund Policy.",
+    "For consumers living in the European Union, within 14 days after the contract is concluded. The details are in our Refund Policy.",
+  acknowledgement:
+    "After you confirm, we will email you an acknowledgement with your withdrawal statement and the date and time it was submitted.",
   fields: {
     fullName: "Full name",
     email: "Email used for the purchase",
     service: "Service",
     paymentDate: "Payment date (optional)",
+    paymentReference: "Payment or receipt reference (optional)",
   },
+  referenceHint: "Please do not enter card details.",
   serviceOptions: [
     { value: "technique_review", label: "Technique Review" },
     { value: "performance_coaching", label: "Performance Coaching" },
@@ -1128,7 +1133,7 @@ export const emails = {
   withdrawalCoach: {
     subjectPrefix: "Withdrawal notice (EU)",
     intro:
-      "A withdrawal notice has arrived. It is valid if the customer is a consumer living in the EU and paid within the last 14 days. A valid notice must be refunded within 14 days of today. If work has already been delivered, ask the lawyer whether part of the fee can be kept.",
+      "A withdrawal notice has arrived. It is valid if the customer is a consumer living in the EU and the contract was concluded within the last 14 days. A coaching contract starts with your written acceptance and the first payment, a Technique Review with the payment. For a valid notice, refund every payment in Stripe within 14 days of today and cancel the subscription.",
     receivedLabel: "Received",
     replyHint: "Reply to this email to reach the customer directly.",
   },

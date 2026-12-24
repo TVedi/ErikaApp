@@ -28,6 +28,7 @@ export const withdrawalSchema = z.object({
     .refine((v) => isPastDate(v))
     .optional()
     .or(z.literal("")),
+  payment_reference: z.string().trim().max(100).optional(),
   website: z.string().optional(),
   turnstile_token: z.string().optional(),
 });
