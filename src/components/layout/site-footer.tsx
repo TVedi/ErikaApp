@@ -192,14 +192,7 @@ export function SiteFooter() {
                     ·
                   </span>
                 ) : null}
-                <Link
-                  href={item.href}
-                  className={
-                    item.href === "/withdraw"
-                      ? "footer-legal-link footer-legal-link-withdraw"
-                      : "footer-legal-link"
-                  }
-                >
+                <Link href={item.href} className="footer-legal-link">
                   {item.label}
                 </Link>
               </span>

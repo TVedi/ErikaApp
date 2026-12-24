@@ -3355,12 +3355,6 @@ section.section-cream.section-atmo-glow-none > .section-screen-inner.max-w-6xl {
   text-underline-offset: 0.18em;
 }
 
-/* EU law wants this link to stand out from the legal pages next to it. */
-.footer-legal-link-withdraw,
-.footer-legal-link-withdraw:hover {
-  color: var(--brand-gold);
-}
-
 .footer-copyright {
   margin: 0;
   padding: 0;
