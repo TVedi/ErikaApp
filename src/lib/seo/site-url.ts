@@ -9,3 +9,15 @@ export function getSiteUrl(): string {
     return FALLBACK_SITE_URL;
   }
 }
+
+/**
+ * Base address for links in emails that must come back to the version of the
+ * site that sent them. On a Vercel preview that is the preview's own address,
+ * everywhere else the live site.
+ */
+export function getLinkBase(): string {
+  const preview = process.env.VERCEL_BRANCH_URL?.trim();
+  return process.env.VERCEL_ENV === "preview" && preview
+    ? `https://${preview}`
+    : getSiteUrl();
+}

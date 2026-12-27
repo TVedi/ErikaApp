@@ -26,7 +26,7 @@ export function getTechniqueReviewPaymentLink(): string | null {
  * The payment page with the payer's email filled in, and the saved booking's
  * id attached so the payment can be matched to its answers in Stripe.
  */
-export function techniqueReviewCheckoutUrl(
+export function stripeCheckoutUrl(
   link: string,
   { email, bookingId }: { email: string; bookingId: string }
 ): string {

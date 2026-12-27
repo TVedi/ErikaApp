@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apply as applyCopy, applyV2 } from "@/content/copy";
+import { isMonthlyService } from "@/lib/coaching/monthly-services";
 import { TECHNIQUE_REVIEW } from "@/lib/marketing/technique-review-payment";
 
 const REQUIRED_FIELDS: ReadonlySet<string> = new Set(applyV2.requiredFields);
@@ -157,6 +158,10 @@ type ApplyFormProps = {
   turnstileSiteKey?: string;
   /** True while the Technique Review payment link is set on the server. */
   bookingOpen?: boolean;
+  /** False while the two monthly programs are full: they leave the list. */
+  coachingOpen?: boolean;
+  /** From a personal invitation: lets the application in while places are full. */
+  invite?: string;
 };
 
 /**
@@ -171,11 +176,19 @@ export function ApplyForm(props: ApplyFormProps) {
   );
 }
 
-function ApplyFormInner({ turnstileSiteKey, bookingOpen }: ApplyFormProps) {
+function ApplyFormInner({
+  turnstileSiteKey,
+  bookingOpen,
+  coachingOpen = true,
+  invite,
+}: ApplyFormProps) {
+  const serviceOptions = applyV2.coachingInterest.options.filter(
+    (option) => coachingOpen || !isMonthlyService(option.value)
+  );
   const searchParams = useSearchParams();
   const presetService = searchParams.get("service") ?? "";
   const [service, setService] = useState(
-    applyV2.coachingInterest.options.some((o) => o.value === presetService)
+    serviceOptions.some((o) => o.value === presetService)
       ? presetService
       : ""
   );
@@ -258,6 +271,7 @@ function ApplyFormInner({ turnstileSiteKey, bookingOpen }: ApplyFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="apply-form space-y-6">
+      {invite && <input type="hidden" name="invite" value={invite} />}
       <p className="apply-required-note">{applyV2.requiredNote}</p>
 
       <section className="apply-section" aria-labelledby="apply-contact-heading">
@@ -431,8 +445,8 @@ function ApplyFormInner({ turnstileSiteKey, bookingOpen }: ApplyFormProps) {
               window.history.replaceState(null, "", next ? `/apply?service=${next}` : "/apply");
             }}
           >
-            <option value="">{SELECT_PLACEHOLDER}</option>
-            {applyV2.coachingInterest.options.map((opt) => (
+            {coachingOpen && <option value="">{SELECT_PLACEHOLDER}</option>}
+            {serviceOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>

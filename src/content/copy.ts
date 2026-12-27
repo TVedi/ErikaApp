@@ -672,15 +672,46 @@ export const apply = {
   },
   submit: "Submit application",
   submitting: "Submitting…",
+  /** In place of the form while the monthly programs are closed. */
   closed: {
-    heading: "Coaching is currently full",
-    body: "Erika works with a small number of athletes so that each one gets her full attention, and every place is taken right now.",
+    heading: "Every coaching place is taken right now",
+    thanks: "Hi! Thank you for wanting to work with me.",
+    body: "I work with only a few athletes at a time, so that each of them gets my full attention. Right now every place is taken, and I am sorry that I cannot offer you one.",
     waitlistBody:
-      "Join the waitlist and we will contact you in the order people joined as soon as a place opens.",
+      "Join the waitlist here. I will write to you as soon as a place opens, in the order people joined.",
     waitlistCta: "Join the waitlist",
-    checkBack: "Please check back soon.",
+    reviewBefore: "In the meantime, you can ",
+    reviewLink: "book a Technique Review",
+    reviewAfter: " if you like.",
+    emailBefore: "You can also write to me: ",
+    email: "erika@medveczkyperformance.com",
+    signOff: "I hope to meet you soon!",
   },
   closedError: "Applications are currently closed.",
+  /** Personal links from Erika's emails that no longer work. */
+  links: {
+    email: "erika@medveczkyperformance.com",
+    startExpired: {
+      title: "This link has expired",
+      body: "I could only keep your place until the date in my email. If you would still like to start, write to me, and I will see what I can do.",
+    },
+    paid: {
+      title: "Your place is confirmed",
+      body: "Your payment has already arrived, and I have sent you an email. If you cannot find it, write to me.",
+    },
+    inactive: {
+      title: "This link is no longer active",
+      body: "If you have a question about your place, write to me.",
+    },
+    inviteExpired: {
+      title: "This invitation has expired",
+      body: "If you would still like to apply, write to me, and I will tell you whether a place is open.",
+    },
+    inviteUsed: {
+      title: "Your application has arrived",
+      body: "You have already applied with this link. I will write to you soon. If you would like to add anything, write to me.",
+    },
+  },
 };
 
 export const thankYou = {
@@ -1098,21 +1129,30 @@ export const applyV2 = {
  * src/lib/email/notify.ts.
  */
 export const emails = {
+  /** Under every message to the public. */
+  signature: {
+    name: "Erika Medveczky OLY",
+    title: "Olympian and World Champion",
+    location: "Georgia, USA (Eastern Time)",
+  },
   applicant: {
-    subject: "Your application has been received",
+    subject: "Your application has arrived",
     greeting: "Hi {name},",
     body: [
-      "Thank you for your application. It has arrived safely, and Erika reviews every application personally.",
-      "She will be in touch to discuss whether the programme is the right fit, and what the next step would look like.",
-      "If anything needs correcting, simply reply to this message.",
+      "Thank you for applying to work with me. I read every application myself.",
+      "I will write to you soon to tell you whether I can offer you a place, and what the next step is.",
+      "If you would like to add anything, just reply to this email.",
     ],
-    signOff: "Erika Medveczky OLY",
-    signOffTitle: "Olympian and World Champion",
   },
   coach: {
     subjectPrefix: "New application",
     intro: "A new coaching application has arrived.",
-    replyHint: "Reply to this email to reach the applicant directly.",
+    replyHint:
+      "Reply to this email to reach the applicant, or the parent if the athlete is under 18.",
+    accept: "Elfogadom",
+    decline: "Elutasítom",
+    decisionHint:
+      "Mindkét gomb először a levelet nyitja meg. Átírhatod, és csak akkor megy el, ha megnyomod az Elküldöm gombot.",
   },
   /** Erika's notification for a Technique Review booking, sent before payment. */
   bookingCoach: {
@@ -1145,12 +1185,12 @@ export const emails = {
   },
   /** The confirmation of a sender's speaking inquiry. {event} is the event name. */
   speakingSender: {
-    subject: "Your speaking inquiry has been received",
+    subject: "Thank you for your invitation",
     greeting: "Hi {name},",
     body: [
-      "Thank you for your interest in inviting Erika to speak at {event}. Your inquiry has arrived safely, and Erika reviews every request personally.",
-      "She will be in touch to discuss availability, format and the details of your event.",
-      "If anything needs correcting, simply reply to this message.",
+      "Thank you for thinking of me for {event}. I would be glad to hear more about it.",
+      "I will write to you personally to talk about the date, the audience and what you would like people to take away from the talk.",
+      "I look forward to talking with you.",
     ],
   },
   /** "Stay connected" sign-up. Only the lines for the lists the person joined are sent. */
@@ -1184,6 +1224,7 @@ export const emails = {
     intro: "A new sign-up has arrived.",
     listsLabel: "Lists",
     alreadyOnLabel: "Already on",
+    pageLabel: "The coaching waitlist",
     replyHint: "Reply to this email to reach the person directly.",
   },
   guardian: {
@@ -1191,7 +1232,7 @@ export const emails = {
     greeting: "Hi {name},",
     body: [
       "{athlete} has submitted an application for coaching with Erika Medveczky.",
-      "Because the athlete is under 18, you are named as the parent or guardian. Erika will be in touch to discuss whether the programme is the right fit, and nothing begins without your involvement.",
+      "Because the athlete is under 18, you are named as the parent or guardian. Erika will be in touch to discuss whether the program is the right fit, and nothing begins without your involvement.",
       "If this was not expected, simply reply to this message and let us know.",
     ],
   },
@@ -1204,5 +1245,184 @@ export const emails = {
       "Because the athlete is under 18, you are named as the parent or guardian. The agreement to our terms and the payment must come from you, and nothing begins without your involvement.",
       "If this was not expected, simply reply to this message and let us know.",
     ],
+  },
+
+  /** What each monthly program includes, for the offer. */
+  programs: {
+    performance_coaching: {
+      name: "Performance Coaching",
+      price: "$425",
+      includes:
+        "a personalized training plan with regular adjustments, weekly feedback, a monthly technique review, direct messaging and a monthly coaching call",
+    },
+    high_performance_coaching: {
+      name: "High Performance Coaching",
+      price: "$695",
+      includes:
+        "full training and season planning with ongoing adjustments, priority feedback, technique analysis, a call every two weeks, race preparation, tapering and competition support",
+    },
+  },
+  attached: "I have attached our Terms of Service and Refund Policy for your records.",
+
+  /** The offer Erika sends with the accept button. */
+  accepted: {
+    subject: "You have a place in {program}",
+    greeting: "Hi {name},",
+    intro:
+      "I have read your application, and I would like to work with you. I am offering you a place in {program}.",
+    includes: "Your program includes: {includes}.",
+    price:
+      "The price is {price} per month, with a minimum of three months. The first payment is due when you subscribe. After that, the same amount is charged automatically on the same date each month until you cancel.",
+    agreement:
+      "I will send you our coaching agreement in a separate email. Once you have signed it, take your place here:",
+    button: "Subscribe",
+    deadline:
+      "I will keep your place until {deadline}, Eastern Time. If you have a question before you decide, just reply to this email.",
+  },
+  acceptedGuardian: {
+    intro:
+      "I have read {athlete}'s application, and I would like to work with {athlete}. I am offering {athlete} a place in {program}.",
+    includes: "The program includes: {includes}.",
+    agreement:
+      "I will send you our coaching agreement in a separate email. The agreement and the payment must come from you as the parent or guardian. Once you have signed it, take the place here:",
+    deadline:
+      "I will keep the place until {deadline}, Eastern Time. If you have a question before you decide, just reply to this email.",
+  },
+
+  /** The answer Erika sends with the decline button. She can edit it first. */
+  declined: {
+    subject: "About your coaching application",
+    greeting: "Hi {name},",
+    body: [
+      "Thank you for applying, and for the time you put into your application. I read it carefully.",
+      "I do not think this program is the right step for you at the moment, and I would rather tell you that now than let you pay for something that would not help you enough.",
+      "I wish you every success.",
+    ],
+  },
+  declinedGuardian: {
+    subject: "About {athlete}'s coaching application",
+    body: [
+      "Thank you for {athlete}'s application, and for the time you put into it. I read it carefully.",
+      "I do not think this program is the right step for {athlete} at the moment, and I would rather tell you that now than let you pay for something that would not help enough.",
+      "I wish {athlete} every success.",
+    ],
+  },
+
+  /** After a paid Technique Review. */
+  reviewPaid: {
+    subject: "Your Technique Review is booked",
+    greeting: "Hi {name},",
+    intro: "Thank you for booking a Technique Review with me. Your payment has arrived.",
+    next: "I will write to you personally within 48 hours to tell you how to send me your video.",
+    question: "If you have a question before then, just reply to this email.",
+    outro: "I look forward to seeing you paddle.",
+  },
+  reviewPaidGuardian: {
+    subject: "{athlete}'s Technique Review is booked",
+    intro: "Thank you for booking a Technique Review for {athlete}. Your payment has arrived.",
+    next: "I will write to you personally within 48 hours to tell you how to send me the video.",
+    outro: "I look forward to seeing {athlete} paddle.",
+  },
+
+  /** After the first monthly payment. */
+  welcome: {
+    subject: "Welcome to {program}",
+    greeting: "Dear {name},",
+    intro:
+      "Your first payment has arrived, your place is confirmed, and I am happy that we are starting to work together!",
+    call: "I will write to you within 48 hours to arrange our first session. If you like, you can already reply with three times that suit you, and tell me your time zone. I am in Georgia, USA, on Eastern Time.",
+    paymentsTitle: "A few words about payments:",
+    payments: [
+      "{price} is charged on the same date each month. The minimum commitment is three months. If you cancel earlier, the payments for those three months remain due. After that, you can cancel at any time.",
+      "Your receipts come from Stripe, the company that handles our payments. If your card expires or a payment fails, Stripe will email you with a button to update your card.",
+      "You can change your card, see your invoices or cancel here: {portal} Enter your email address, and Stripe will send you a sign-in link.",
+      "I will never ask for your card details. If a message about a payment looks strange, write to me first.",
+    ],
+    outro: "I look forward to our work together, and to getting to know you.",
+  },
+  welcomeGuardian: {
+    intro:
+      "Your first payment has arrived, {athlete}'s place is confirmed, and I am happy that we are starting to work together!",
+    outro: "I look forward to our work together, and to getting to know {athlete}.",
+  },
+
+  /** When a monthly subscription is canceled. */
+  canceled: {
+    subject: "Your cancellation is confirmed",
+    greeting: "Hi {name},",
+    intro:
+      "I am sorry to see you go. Your {program} subscription has been canceled, and no further automatic payments will be taken.",
+    until:
+      "Your coaching continues until {date}, the end of the month you have already paid for.",
+    thanks:
+      "Thank you for the work we did together. If you would like to come back one day, write to me. I would be glad to work with you again.",
+    mistake:
+      "If you canceled by mistake, or something was not right, reply to this email. I read every answer myself.",
+  },
+  canceledGuardian: {
+    intro:
+      "I am sorry to see {athlete} go. The {program} subscription has been canceled, and no further automatic payments will be taken.",
+    until:
+      "{athlete}'s coaching continues until {date}, the end of the month you have already paid for.",
+  },
+
+  /** Erika's invitation to the next person on the coaching waitlist. */
+  invited: {
+    subject: "A coaching place has opened",
+    greeting: "Hi {name},",
+    intro:
+      "You are on my waitlist, and a coaching place has opened. I would like to invite you to apply for it.",
+    how: "Your application comes straight to me. I will read it and write to you soon to tell you whether I can offer you the place.",
+    button: "Apply now",
+    deadline:
+      "This link is only for you, and it works until {deadline}, Eastern Time. If I do not hear from you by then, I will write to the next person on the list.",
+    outro:
+      "If this is not the right time for you, just reply to this email and tell me whether you would like to stay on the list.",
+  },
+  invitedGuardian: {
+    subject: "A coaching place has opened for {athlete}",
+    intro:
+      "{athlete} is on my waitlist, and a coaching place has opened. I would like to invite {athlete} to apply for it.",
+    how: "Because {athlete} is under 18, please fill in the application together. It comes straight to me. I will read it and write to you soon to tell you whether I can offer {athlete} the place.",
+    outro:
+      "If this is not the right time, just reply to this email and tell me whether {athlete} would like to stay on the list.",
+  },
+
+  /** Erika's sign-in link for the waitlist page. */
+  coachLogin: {
+    subject: "Belépés a várólistához",
+    intro: "Ezzel a gombbal nyílik meg a várólista. A link 30 percig működik.",
+    button: "Várólista megnyitása",
+    outro: "Ha nem te kérted, nincs teendőd.",
+  },
+
+  /** A payment that belongs to no application on the website. */
+  unmatchedPayment: {
+    subjectPrefix: "Payment without an application",
+    body: "{name} has paid, but the payment is not matched to an application on the website, so no letter was sent. Please write to them yourself. You can see the payment here: {customer}",
+    replyHint: "Reply to this email to reach the customer directly.",
+  },
+
+  /** Erika's notices about monthly subscriptions. */
+  subscriptionCoach: {
+    canceled: {
+      subjectPrefix: "Subscription canceled",
+      body: "{name} has canceled. Coaching continues until {date}, then the subscription ends by itself. The athlete has already received a confirmation.",
+    },
+    resumed: {
+      subjectPrefix: "Cancellation withdrawn",
+      body: "{name} has changed their mind. The subscription continues as before.",
+    },
+    ended: {
+      subjectPrefix: "Subscription ended",
+      body: "The subscription of {name} has ended in Stripe right away, for example after failed payments or because it was canceled there by hand. The athlete has not received an email about this from the website.",
+    },
+    failed: {
+      subjectPrefix: "Monthly payment failed",
+      body: "The payment of {amount} did not go through. Stripe has emailed the athlete a link to update the card, and it will try again. You do not need to do anything now.",
+    },
+    unknown:
+      "This customer is not matched to an application on the website, so the website has not sent them an email. You can see who it is in Stripe: {customer}",
+    replyHint: "Reply to this email to reach the customer directly.",
   },
 } as const;

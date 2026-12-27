@@ -1,3 +1,4 @@
+import type { Block } from "@/lib/email/message";
 import { getSiteUrl } from "@/lib/seo/site-url";
 
 /**
@@ -29,9 +30,40 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+const TEXT_STYLE = `font-family:${SANS};font-size:16px;line-height:1.6;color:${TEXT};`;
+
+/** Escaped text with its web addresses made clickable. */
+function linkedText(value: string): string {
+  return escapeHtml(value).replace(
+    /https:\/\/[^\s<]*[^\s<.,;:!?)]/g,
+    (url) => `<a href="${url}" style="color:${CANVAS};text-decoration:underline;">${url}</a>`
+  );
+}
+
+function blockHtml(block: Block): string {
+  if (typeof block === "string") {
+    return `<p style="margin:0 0 16px;${TEXT_STYLE}">${linkedText(block)}</p>`;
+  }
+  if ("list" in block) {
+    const items = block.list
+      .map((item) => `<li style="margin:0 0 8px;">${linkedText(item)}</li>`)
+      .join("\n");
+    return `<ul style="margin:0 0 16px;padding:0 0 0 22px;${TEXT_STYLE}">\n${items}\n</ul>`;
+  }
+  return buttonHtml(block.button);
+}
+
+/** A table cell with a colour, so the button also holds together in Outlook. */
+export function buttonHtml(
+  { label, href }: { label: string; href: string },
+  { background = CANVAS, color = "#ffffff", padding = "14px 32px" } = {}
+): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px;"><tr><td style="background:${background};border-radius:8px;"><a href="${escapeHtml(href)}" style="display:inline-block;padding:${padding};font-family:${SANS};font-size:16px;font-weight:bold;line-height:1.2;color:${color};text-decoration:none;">${escapeHtml(label)}</a></td></tr></table>`;
+}
+
 type ConfirmationHtmlInput = {
   greeting: string;
-  paragraphs: readonly string[];
+  paragraphs: readonly Block[];
   /** Name in the signature band. */
   signOff: string;
   /** Lines under the name, e.g. "Olympian & 8× World Champion", "Sprint Kayak Coach". */
@@ -56,12 +88,7 @@ export function confirmationHtml({
   const portraitUrl = `${siteUrl}${EMAIL_PORTRAIT_PATH}`;
   const monogramUrl = `${siteUrl}${EMAIL_MONOGRAM_PATH}`;
   const siteLabel = new URL(siteUrl).host.replace(/^www\./, "");
-  const text = [greeting, ...paragraphs]
-    .map(
-      (paragraph) =>
-        `<p style="margin:0 0 16px;font-family:${SANS};font-size:16px;line-height:1.6;color:${TEXT};">${escapeHtml(paragraph)}</p>`
-    )
-    .join("\n");
+  const text = [greeting, ...paragraphs].map(blockHtml).join("\n");
   const titles = titleLines.map(escapeHtml).join("<br>");
 
   return `<!doctype html>

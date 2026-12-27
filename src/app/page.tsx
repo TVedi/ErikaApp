@@ -13,7 +13,7 @@ import { CoachingOptionsSection } from "@/components/marketing/coaching-options-
 import { PremiumSectionDivider } from "@/components/marketing/premium-section-divider";
 import { HomeStructuredData } from "@/components/seo/home-structured-data";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
-import { areApplicationsOpen, openWaitlistInterests } from "@/lib/enrollment";
+import { isCoachingOpen, openWaitlistInterests } from "@/lib/enrollment";
 import {
   launch,
   faq,
@@ -120,7 +120,7 @@ export default function HomePage() {
           <ScrollReveal className="mt-8" delayMs={100}>
             <WaitlistForm
               openLists={openWaitlistInterests()}
-              applicationsOpen={areApplicationsOpen()}
+              applicationsOpen={isCoachingOpen()}
               turnstileSiteKey={turnstileSiteKey || undefined}
             />
           </ScrollReveal>

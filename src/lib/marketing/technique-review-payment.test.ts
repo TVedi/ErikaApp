@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   getTechniqueReviewPaymentLink,
-  techniqueReviewCheckoutUrl,
+  stripeCheckoutUrl,
 } from "@/lib/marketing/technique-review-payment";
 import { applyFormSchema, bookingFormSchema } from "@/lib/validation/apply-form";
 
@@ -42,7 +42,7 @@ describe("technique review payment link", () => {
 
   it("carries the payer's email and the booking id", () => {
     const url = new URL(
-      techniqueReviewCheckoutUrl("https://buy.stripe.com/abc123", {
+      stripeCheckoutUrl("https://buy.stripe.com/abc123", {
         email: "anna+kayak@example.com",
         bookingId: "11111111-2222-3333-4444-555555555555",
       })

@@ -2,9 +2,9 @@ import Image from "next/image";
 import { PublicLayout } from "@/components/layout/public-layout";
 import { ApplyForm } from "@/components/apply/apply-form";
 import { ApplyIntro } from "@/components/apply/apply-intro";
-import { LinkButton } from "@/components/ui/link-button";
-import { apply, nav } from "@/content/copy";
-import { areApplicationsOpen, isWaitlistOpen } from "@/lib/enrollment";
+import { CoachingClosed, CoachingClosedGate } from "@/components/apply/coaching-closed";
+import { nav } from "@/content/copy";
+import { areApplicationsOpen, isCoachingOpen } from "@/lib/enrollment";
 import { sitePhotos } from "@/lib/marketing/site-photos";
 import { getTechniqueReviewPaymentLink } from "@/lib/marketing/technique-review-payment";
 import type { Metadata } from "next";
@@ -18,7 +18,16 @@ export const metadata: Metadata = {
 
 export default function ApplyPage() {
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
-  const bookingOpen = areApplicationsOpen() && getTechniqueReviewPaymentLink() !== null;
+  const applicationsOpen = areApplicationsOpen();
+  const coachingOpen = isCoachingOpen();
+  const bookingOpen = applicationsOpen && getTechniqueReviewPaymentLink() !== null;
+  const form = (
+    <ApplyForm
+      turnstileSiteKey={turnstileSiteKey || undefined}
+      bookingOpen={bookingOpen}
+      coachingOpen={coachingOpen}
+    />
+  );
 
   return (
     <PublicLayout>
@@ -26,28 +35,18 @@ export default function ApplyPage() {
         <div className="apply-split">
           <div className="apply-content">
             <p className="apply-eyebrow">{nav.apply}</p>
-            <ApplyIntro bookingOpen={bookingOpen} />
+            <ApplyIntro
+              bookingOpen={bookingOpen}
+              applicationsOpen={applicationsOpen}
+              coachingOpen={coachingOpen}
+            />
             <div className="premium-card apply-form-card">
-              {areApplicationsOpen() ? (
-                <ApplyForm
-                  turnstileSiteKey={turnstileSiteKey || undefined}
-                  bookingOpen={bookingOpen}
-                />
+              {!applicationsOpen ? (
+                <CoachingClosed />
+              ) : coachingOpen ? (
+                form
               ) : (
-                <div className="apply-closed" role="status">
-                  <h2 className="apply-closed-heading">{apply.closed.heading}</h2>
-                  <p className="apply-closed-body">{apply.closed.body}</p>
-                  {isWaitlistOpen() ? (
-                    <>
-                      <p className="apply-closed-body">{apply.closed.waitlistBody}</p>
-                      <LinkButton href="/?interest=coaching#waitlist" className="btn-cta-primary apply-closed-cta">
-                        {apply.closed.waitlistCta}
-                      </LinkButton>
-                    </>
-                  ) : (
-                    <p className="apply-closed-body">{apply.closed.checkBack}</p>
-                  )}
-                </div>
+                <CoachingClosedGate>{form}</CoachingClosedGate>
               )}
             </div>
           </div>

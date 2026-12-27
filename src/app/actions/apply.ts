@@ -8,11 +8,14 @@ import { checkRateLimit } from "@/lib/security/rate-limit";
 import { isTurnstileEnabled, verifyTurnstileToken } from "@/lib/security/turnstile";
 import { applyFormSchema, bookingFormSchema } from "@/lib/validation/apply-form";
 import { sendApplicationEmails, sendBookingEmails } from "@/lib/email/notify";
-import { areApplicationsOpen } from "@/lib/enrollment";
+import { isMonthlyService } from "@/lib/coaching/monthly-services";
+import { readInvite, stampWaitlistEntry } from "@/lib/coaching/waitlist";
+import { attempt } from "@/lib/email/mailer";
+import { areApplicationsOpen, isCoachingOpen } from "@/lib/enrollment";
 import {
   TECHNIQUE_REVIEW,
   getTechniqueReviewPaymentLink,
-  techniqueReviewCheckoutUrl,
+  stripeCheckoutUrl,
 } from "@/lib/marketing/technique-review-payment";
 import { apply, applyV2 } from "@/content/copy";
 
@@ -46,7 +49,13 @@ export async function submitCoachingInquiry(
     return { error: GENERIC_ERROR };
   }
 
-  if (!areApplicationsOpen()) {
+  // A personal invitation from the waitlist opens the form while places are full.
+  const invitedId = readInvite(raw.invite);
+  if (
+    invitedId === null &&
+    (!areApplicationsOpen() ||
+      (isMonthlyService(raw.service_interest) && !isCoachingOpen()))
+  ) {
     return { error: apply.closedError };
   }
 
@@ -80,7 +89,7 @@ export async function submitCoachingInquiry(
 
   try {
     const supabase = createAdminClient();
-    const { error } = await supabase.from("coaching_inquiries").insert({
+    const { data: saved, error } = await supabase.from("coaching_inquiries").insert({
       full_name: data.full_name,
       email: data.email,
       location: data.location,
@@ -118,19 +127,26 @@ export async function submitCoachingInquiry(
       medical_disclaimer_accepted: true,
       privacy_consent: true,
       status: "new",
-    });
+    })
+      .select("id")
+      .single();
 
-    if (error) {
+    if (error || !saved) {
       console.error("coaching_inquiry insert failed", {
-        code: error.code,
-        message: error.message,
-        details: error.details,
-        hint: error.hint,
+        code: error?.code,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
       });
       return { error: GENERIC_ERROR };
     }
 
-    await sendApplicationEmails(parsed.data);
+    if (invitedId) {
+      await attempt("waitlist applied stamp", () =>
+        stampWaitlistEntry(invitedId, { applied_at: new Date().toISOString() })
+      );
+    }
+    await sendApplicationEmails(parsed.data, String(saved.id));
   } catch (err) {
     console.error("coaching_inquiry threw", {
       message: err instanceof Error ? err.message : String(err),
@@ -203,7 +219,7 @@ async function bookTechniqueReview(
     });
 
     return {
-      checkoutUrl: techniqueReviewCheckoutUrl(paymentLink, {
+      checkoutUrl: stripeCheckoutUrl(paymentLink, {
         // Under 18 the parent pays, so the receipt goes to the parent.
         email: guardianEmail ?? data.email,
         bookingId: String(saved.id),

@@ -205,22 +205,39 @@ Future implementation should support:
 9. App builds with `npm run build`
 10. Tests pass with `npm test`
 
-## Marketing launch (Stripe Payment Link)
+## Marketing launch (Stripe Payment Links and letters)
 
-Phase 1 core platform does **not** include Stripe Billing, SDK, webhooks, or automatic subscription unlock.
+Payments run on public **Stripe Payment Links**, without the Stripe SDK or a secret API key.
 
-The **marketing launch** branch uses a public **Stripe Payment Link** for the Technique Review only, via `STRIPE_TECHNIQUE_REVIEW_PAYMENT_LINK`. While it is empty, the Technique Review uses the full application form. Once it is set, `/apply?service=technique_review` shows a short form, saves the answers, and continues to the payment page. Every other service keeps the full application. This is not a full Stripe integration; Billing/webhook integration remains a later phase.
+- **Technique Review:** while `STRIPE_TECHNIQUE_REVIEW_PAYMENT_LINK` is empty, it uses the full application form. Once it is set, `/apply?service=technique_review` shows a short form, saves the answers, and continues to the payment page.
+- **Monthly programs:** Erika's notification of an application has two buttons that open `/decision/[token]`. She reads the letter, can rewrite it, and sends it. The payment button in an acceptance opens `/start/[token]`, which leads to the Stripe page for seven days.
+- **After a payment or a cancellation:** Stripe calls `/api/stripe/webhook`, and the site sends the letters. In Stripe, the address needs these events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`.
+- **When every place is taken:** `COACHING_OPEN=false` replaces the monthly application with a notice and opens the coaching waitlist. Erika invites people from `/coach/waitlist`. She signs in there with a link sent to `NOTIFY_EMAIL`.
+
+These need three columns, added by hand in Supabase:
+
+```sql
+alter table public.coaching_inquiries add column if not exists stripe_customer_id text;
+alter table public.waitlist
+  add column if not exists invited_at timestamptz,
+  add column if not exists applied_at timestamptz;
+```
 
 | Variable | Description |
 |----------|-------------|
 | `NEXT_PUBLIC_SUPABASE_URL` | Required for public pages that fetch `coach_credentials` / `camps` at render time |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key (public pages) |
 | `STRIPE_TECHNIQUE_REVIEW_PAYMENT_LINK` | Stripe Payment Link for the Technique Review; empty keeps the full application form |
+| `STRIPE_PERFORMANCE_PAYMENT_LINK` / `STRIPE_HIGH_PERFORMANCE_PAYMENT_LINK` | Stripe Payment Links of the monthly programs, used by the button in an acceptance |
+| `STRIPE_PORTAL_LINK` | Stripe page where customers change their card or cancel, linked in the welcome letter |
+| `STRIPE_WEBHOOK_SECRET` | Secret. Signing secret of `/api/stripe/webhook`; without it no letter goes out after a payment |
+| `COACHING_OPEN` | `false` while every monthly place is taken |
+| `RESEND_API_KEY` / `NOTIFY_EMAIL` | Email sending, and Erika's inbox |
 | `NEXT_PUBLIC_SITE_URL` | Production URL for Origin checks on `/apply` |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only — required for `/apply` coaching inquiry inserts |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Optional Cloudflare Turnstile |
 
-**Important:** `/apply` is built ahead of time. After setting or clearing the Stripe link in Vercel, **redeploy**.
+**Important:** `/apply` is built ahead of time. After changing any of these in Vercel, **redeploy**.
 
 The confirmation after payment is shown by Stripe itself (set on the Payment Link), so no success URL is needed.
 

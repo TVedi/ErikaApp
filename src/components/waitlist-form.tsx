@@ -51,7 +51,7 @@ function englishPrompt(message: string) {
 }
 
 type OpenFormProps = {
-  /** Which lists take sign-ups (WAITLIST_OPEN, COURSE_LIST_OPEN, CAMP_LIST_OPEN). */
+  /** Which lists take sign-ups (COACHING_OPEN, COURSE_LIST_OPEN, CAMP_LIST_OPEN). */
   openLists: Record<WaitlistInterest, boolean>;
   applicationsOpen: boolean;
   turnstileSiteKey?: string;

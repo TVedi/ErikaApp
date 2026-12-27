@@ -1,12 +1,10 @@
-import {
-  applyV2,
-  brand,
-  emails,
-  speakingInvite,
-  waitlist,
-  withdrawal,
-} from "@/content/copy";
-import { confirmationHtml } from "@/lib/email/confirmation-html";
+import { applyV2, emails, speakingInvite, waitlist, withdrawal } from "@/content/copy";
+import { isMonthlyService } from "@/lib/coaching/monthly-services";
+import { createSignedToken } from "@/lib/coaching/signed-link";
+import { attempt, getMailer } from "@/lib/email/mailer";
+import { firstName, type Message } from "@/lib/email/message";
+import { noticeHtml, type NoticeButton } from "@/lib/email/notice-html";
+import { getLinkBase } from "@/lib/seo/site-url";
 import type { WaitlistInterest } from "@/lib/waitlist-interests";
 
 type Option = { readonly value: string; readonly label: string };
@@ -85,13 +83,6 @@ const FIELDS: readonly FieldSpec[] = [
   { name: "message", label: finalQuestions.fields.anythingElse },
 ];
 
-/**
- * The action awaits these emails before redirecting, and the serverless
- * function has a time limit. A hung request must not outlive it after the
- * application has already been saved.
- */
-const SEND_TIMEOUT_MS = 8000;
-
 /** Human-readable value, or null when the field was empty or not asked. */
 function displayValue(field: FieldSpec, raw: unknown): string | null {
   if (raw === undefined || raw === null) return null;
@@ -100,38 +91,9 @@ function displayValue(field: FieldSpec, raw: unknown): string | null {
   return field.options?.find((opt) => opt.value === value)?.label ?? value;
 }
 
-function senderAddress(): string | null {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!siteUrl) return null;
-  try {
-    const host = new URL(siteUrl).host.replace(/^www\./, "");
-    return host ? `Erika Medveczky OLY <hello@${host}>` : null;
-  } catch {
-    return null;
-  }
-}
-
-/** The words of one confirmation email, shared by its text and HTML versions. */
-type Message = { greeting: string; paragraphs: readonly string[] };
-
-function messageText({ greeting, paragraphs }: Message): string {
-  const { signOff, signOffTitle } = emails.applicant;
-  return [greeting, "", paragraphs.join("\n\n"), "", signOff, signOffTitle].join("\n");
-}
-
-/** Same words, with Erika's signature band (name, titles, portrait) at the bottom. */
-function messageHtml({ greeting, paragraphs }: Message): string {
-  return confirmationHtml({
-    greeting,
-    paragraphs,
-    signOff: emails.applicant.signOff,
-    titleLines: [brand.tagline, brand.taglineLine2],
-  });
-}
-
-function applicantMessage(fullName: string): Message {
+function applicantMessage(fullName: string, location: string): Message {
   return {
-    greeting: emails.applicant.greeting.replace("{name}", fullName),
+    greeting: emails.applicant.greeting.replace("{name}", firstName(fullName, location)),
     paragraphs: emails.applicant.body,
   };
 }
@@ -143,7 +105,7 @@ function guardianMessage(
 ): Message {
   return {
     greeting: guardianName
-      ? copy.greeting.replace("{name}", guardianName)
+      ? copy.greeting.replace("{name}", firstName(guardianName))
       : "Hello,",
     paragraphs: copy.body.map((paragraph) =>
       paragraph.replace("{athlete}", athleteName)
@@ -151,68 +113,53 @@ function guardianMessage(
   };
 }
 
-function coachText(
-  data: Record<string, unknown>,
-  copy: { intro: string; replyHint: string } = emails.coach
-): string {
-  const lines = FIELDS.flatMap((field) => {
+type Answer = readonly [label: string, value: string];
+
+function answers(fields: readonly FieldSpec[], data: Record<string, unknown>): Answer[] {
+  return fields.flatMap((field) => {
     const value = displayValue(field, data[field.name]);
-    return value === null ? [] : [`${field.label}: ${value}`];
+    return value === null ? [] : [[field.label, value] as const];
   });
-  return [copy.intro, "", ...lines, "", copy.replyHint].join("\n");
 }
 
-type EmailPayload = {
-  to: string;
-  subject: string;
-  text: string;
-  /** Confirmations to the public also get an HTML version with Erika's picture. */
-  html?: string;
-  replyTo: string;
-};
+function answerLines(list: readonly Answer[]): string[] {
+  return list.map(([label, value]) => `${label}: ${value}`);
+}
 
-/** The single Resend request every message goes through. True when accepted. */
-function createSender(apiKey: string, from: string) {
-  return async (payload: EmailPayload): Promise<boolean> => {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [payload.to],
-        subject: payload.subject,
-        text: payload.text,
-        html: payload.html,
-        reply_to: payload.replyTo,
-        // Transactional mail only: no List-Unsubscribe header, which marks
-        // newsletters and pushes a message into Gmail's Promotions tab.
-        headers: {
-          "Auto-Submitted": "auto-generated",
-        },
-      }),
-      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-    });
-    if (!res.ok) {
-      console.error("resend send failed", {
-        status: res.status,
-        body: await res.text(),
-      });
-    }
-    return res.ok;
+/** Erika's copy of an application, with her two buttons for a monthly program. */
+function coachNotice(data: Record<string, unknown>, inquiryId: string) {
+  const { intro, replyHint, decisionHint } = emails.coach;
+  const list = answers(FIELDS, data);
+  if (!isMonthlyService(data.service_interest)) {
+    return { text: [intro, "", ...answerLines(list), "", replyHint].join("\n") };
+  }
+  const buttons = decisionButtons(inquiryId);
+  return {
+    text: [
+      intro,
+      "",
+      ...answerLines(list),
+      "",
+      ...buttons.map((button) => `${button.label}: ${button.href}`),
+      decisionHint,
+      "",
+      replyHint,
+    ].join("\n"),
+    html: noticeHtml({ intro, answers: list, buttons, buttonHint: decisionHint, outro: replyHint }),
   };
 }
 
-async function attempt(label: string, task: () => Promise<unknown>): Promise<void> {
-  try {
-    await task();
-  } catch (err) {
-    console.error(`${label} failed`, {
-      message: err instanceof Error ? err.message : String(err),
-    });
-  }
+/** How long Erika's accept and decline buttons work. */
+const DECISION_LINK_DAYS = 90;
+
+/** "Elfogadom" and "Elutasítom": both open the page where she sees the letter first. */
+function decisionButtons(inquiryId: string): NoticeButton[] {
+  const expiresAt = new Date(Date.now() + DECISION_LINK_DAYS * 24 * 60 * 60 * 1000);
+  const page = `${getLinkBase()}/decision/${createSignedToken("decision", inquiryId, expiresAt)}`;
+  return [
+    { label: emails.coach.accept, href: `${page}?answer=accept`, primary: true },
+    { label: emails.coach.decline, href: `${page}?answer=decline` },
+  ];
 }
 
 /**
@@ -221,26 +168,19 @@ async function attempt(label: string, task: () => Promise<unknown>): Promise<voi
  * email problem is logged and the applicant still reaches the thank-you page.
  */
 export async function sendApplicationEmails(
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  inquiryId: string
 ): Promise<void> {
   try {
-    const apiKey = process.env.RESEND_API_KEY?.trim();
-    const notifyEmail = process.env.NOTIFY_EMAIL?.trim();
-    if (!apiKey || !notifyEmail) {
-      console.warn("application emails skipped: RESEND_API_KEY or NOTIFY_EMAIL is not set");
-      return;
-    }
-
-    const from = senderAddress();
-    if (!from) {
-      console.warn("application emails skipped: NEXT_PUBLIC_SITE_URL is missing or invalid");
-      return;
-    }
-
-    const send = createSender(apiKey, from);
+    const mailer = getMailer("application");
+    if (!mailer) return;
 
     const fullName = String(data.full_name ?? "").trim();
     const applicantEmail = typeof data.email === "string" ? data.email.trim() : "";
+    const guardianEmail =
+      typeof data.guardian_email === "string" ? data.guardian_email.trim() : "";
+    const guardianName =
+      typeof data.guardian_name === "string" ? data.guardian_name.trim() : "";
     const serviceField = FIELDS.find((field) => field.name === "service_interest");
     const service =
       (serviceField && displayValue(serviceField, data.service_interest)) ??
@@ -249,42 +189,32 @@ export async function sendApplicationEmails(
     await Promise.all([
       attempt("applicant confirmation", async () => {
         if (!applicantEmail) return;
-        const message = applicantMessage(fullName);
-        await send({
+        const message = applicantMessage(fullName, String(data.location ?? ""));
+        await mailer.sendToPublic({
           to: applicantEmail,
           subject: emails.applicant.subject,
-          text: messageText(message),
-          html: messageHtml(message),
-          replyTo: notifyEmail,
+          message,
         });
       }),
       attempt("coach notification", () =>
-        send({
-          to: notifyEmail,
+        mailer.sendToErika({
           subject: `${emails.coach.subjectPrefix} - ${fullName}, ${service}`,
-          text: coachText(data),
-          replyTo: applicantEmail || notifyEmail,
+          ...coachNotice(data, inquiryId),
+          replyTo: guardianEmail || applicantEmail || mailer.notifyEmail,
         })
       ),
     ]);
 
-    const guardianEmail =
-      typeof data.guardian_email === "string" ? data.guardian_email.trim() : "";
-    const guardianName =
-      typeof data.guardian_name === "string" ? data.guardian_name.trim() : "";
-
     if (guardianEmail) {
       await attempt("guardian notification", async () => {
         const message = guardianMessage(guardianName, String(data.full_name ?? ""));
-        await send({
+        await mailer.sendToPublic({
           to: guardianEmail,
           subject: emails.guardian.subject.replace(
             "{athlete}",
             String(data.full_name ?? "")
           ),
-          text: messageText(message),
-          html: messageHtml(message),
-          replyTo: notifyEmail,
+          message,
         });
       });
     }
@@ -305,31 +235,24 @@ export async function sendBookingEmails(
   data: Record<string, unknown>
 ): Promise<void> {
   try {
-    const apiKey = process.env.RESEND_API_KEY?.trim();
-    const notifyEmail = process.env.NOTIFY_EMAIL?.trim();
-    if (!apiKey || !notifyEmail) {
-      console.warn("booking emails skipped: RESEND_API_KEY or NOTIFY_EMAIL is not set");
-      return;
-    }
-
-    const from = senderAddress();
-    if (!from) {
-      console.warn("booking emails skipped: NEXT_PUBLIC_SITE_URL is missing or invalid");
-      return;
-    }
-
-    const send = createSender(apiKey, from);
+    const mailer = getMailer("booking");
+    if (!mailer) return;
     const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
     const fullName = text(data.full_name);
     const guardianEmail = text(data.guardian_email);
 
     await Promise.all([
       attempt("booking coach notification", () =>
-        send({
-          to: notifyEmail,
+        mailer.sendToErika({
           subject: `${emails.bookingCoach.subjectPrefix} - ${fullName}`,
-          text: coachText(data, emails.bookingCoach),
-          replyTo: guardianEmail || text(data.email) || notifyEmail,
+          text: [
+            emails.bookingCoach.intro,
+            "",
+            ...answerLines(answers(FIELDS, data)),
+            "",
+            emails.bookingCoach.replyHint,
+          ].join("\n"),
+          replyTo: guardianEmail || text(data.email) || mailer.notifyEmail,
         })
       ),
       attempt("booking guardian notification", async () => {
@@ -339,12 +262,10 @@ export async function sendBookingEmails(
           fullName,
           emails.bookingGuardian
         );
-        await send({
+        await mailer.sendToPublic({
           to: guardianEmail,
           subject: emails.bookingGuardian.subject.replace("{athlete}", fullName),
-          text: messageText(message),
-          html: messageHtml(message),
-          replyTo: notifyEmail,
+          message,
         });
       }),
     ]);
@@ -367,7 +288,7 @@ function listNames(interests: readonly WaitlistInterest[]): string {
 
 function waitlistMessage(fullName: string, interests: readonly WaitlistInterest[]): Message {
   return {
-    greeting: emails.waitlist.greeting.replace("{name}", fullName),
+    greeting: emails.waitlist.greeting.replace("{name}", firstName(fullName)),
     paragraphs: [
       emails.waitlist.intro,
       ...interests.map((interest) => emails.waitlist.lists[interest]),
@@ -383,7 +304,7 @@ function waitlistGuardianMessage(
 ): Message {
   const { greeting, signedUp, guardianNote, coachingNote, outro } = emails.waitlistGuardian;
   return {
-    greeting: guardianName ? greeting.replace("{name}", guardianName) : "Hello,",
+    greeting: guardianName ? greeting.replace("{name}", firstName(guardianName)) : "Hello,",
     paragraphs: [
       signedUp.replace("{athlete}", athleteName).replace("{lists}", listNames(interests)),
       interests.includes("coaching") ? `${guardianNote} ${coachingNote}` : guardianNote,
@@ -417,6 +338,9 @@ function waitlistCoachText(data: WaitlistEmailData): string {
   if (alreadyOn.length > 0) {
     lines.push(`${emails.waitlistCoach.alreadyOnLabel}: ${listNames(alreadyOn)}`);
   }
+  if (data.newInterests.includes("coaching")) {
+    lines.push("", `${emails.waitlistCoach.pageLabel}: ${getLinkBase()}/coach/waitlist`);
+  }
   return [emails.waitlistCoach.intro, "", ...lines, "", emails.waitlistCoach.replyHint].join(
     "\n"
   );
@@ -429,35 +353,20 @@ function waitlistCoachText(data: WaitlistEmailData): string {
  */
 export async function sendWaitlistEmails(data: WaitlistEmailData): Promise<void> {
   try {
-    const apiKey = process.env.RESEND_API_KEY?.trim();
-    const notifyEmail = process.env.NOTIFY_EMAIL?.trim();
-    if (!apiKey || !notifyEmail) {
-      console.warn("waitlist emails skipped: RESEND_API_KEY or NOTIFY_EMAIL is not set");
-      return;
-    }
-
-    const from = senderAddress();
-    if (!from) {
-      console.warn("waitlist emails skipped: NEXT_PUBLIC_SITE_URL is missing or invalid");
-      return;
-    }
-
-    const send = createSender(apiKey, from);
+    const mailer = getMailer("waitlist");
+    if (!mailer) return;
 
     const message = waitlistMessage(data.full_name, data.interests);
     await Promise.all([
       attempt("waitlist confirmation", () =>
-        send({
+        mailer.sendToPublic({
           to: data.email,
           subject: emails.waitlist.subject,
-          text: messageText(message),
-          html: messageHtml(message),
-          replyTo: notifyEmail,
+          message,
         })
       ),
       attempt("waitlist notification", () =>
-        send({
-          to: notifyEmail,
+        mailer.sendToErika({
           subject: `${emails.waitlistCoach.subjectPrefix} - ${data.full_name}: ${listNames(data.newInterests)}`,
           text: waitlistCoachText(data),
           replyTo: data.email,
@@ -473,12 +382,10 @@ export async function sendWaitlistEmails(data: WaitlistEmailData): Promise<void>
         data.interests
       );
       await attempt("waitlist guardian notification", () =>
-        send({
+        mailer.sendToPublic({
           to: guardianEmail,
           subject: emails.waitlistGuardian.subject.replace("{athlete}", data.full_name),
-          text: messageText(guardianNote),
-          html: messageHtml(guardianNote),
-          replyTo: notifyEmail,
+          message: guardianNote,
         })
       );
     }
@@ -508,10 +415,7 @@ const SPEAKING_FIELDS: readonly FieldSpec[] = [
 ];
 
 function speakingCoachText(data: Record<string, unknown>): string {
-  const lines = SPEAKING_FIELDS.flatMap((field) => {
-    const value = displayValue(field, data[field.name]);
-    return value === null ? [] : [`${field.label}: ${value}`];
-  });
+  const lines = answerLines(answers(SPEAKING_FIELDS, data));
   return [emails.speakingCoach.intro, "", ...lines, "", emails.speakingCoach.replyHint].join(
     "\n"
   );
@@ -519,7 +423,7 @@ function speakingCoachText(data: Record<string, unknown>): string {
 
 function speakingSenderMessage(fullName: string, eventName: string): Message {
   return {
-    greeting: emails.speakingSender.greeting.replace("{name}", fullName),
+    greeting: emails.speakingSender.greeting.replace("{name}", firstName(fullName)),
     paragraphs: emails.speakingSender.body.map((paragraph) =>
       paragraph.replace("{event}", eventName)
     ),
@@ -535,20 +439,8 @@ export async function sendSpeakingInquiryEmails(
   data: Record<string, unknown>
 ): Promise<void> {
   try {
-    const apiKey = process.env.RESEND_API_KEY?.trim();
-    const notifyEmail = process.env.NOTIFY_EMAIL?.trim();
-    if (!apiKey || !notifyEmail) {
-      console.warn("speaking emails skipped: RESEND_API_KEY or NOTIFY_EMAIL is not set");
-      return;
-    }
-
-    const from = senderAddress();
-    if (!from) {
-      console.warn("speaking emails skipped: NEXT_PUBLIC_SITE_URL is missing or invalid");
-      return;
-    }
-
-    const send = createSender(apiKey, from);
+    const mailer = getMailer("speaking");
+    if (!mailer) return;
 
     const fullName = String(data.full_name ?? "").trim();
     const organization = String(data.organization ?? "").trim();
@@ -559,20 +451,17 @@ export async function sendSpeakingInquiryEmails(
       attempt("speaking confirmation", async () => {
         if (!senderEmail) return;
         const message = speakingSenderMessage(fullName, eventName);
-        await send({
+        await mailer.sendToPublic({
           to: senderEmail,
           subject: emails.speakingSender.subject,
-          text: messageText(message),
-          html: messageHtml(message),
-          replyTo: notifyEmail,
+          message,
         });
       }),
       attempt("speaking notification", () =>
-        send({
-          to: notifyEmail,
+        mailer.sendToErika({
           subject: `${emails.speakingCoach.subjectPrefix} - ${fullName}, ${organization}`,
           text: speakingCoachText(data),
-          replyTo: senderEmail || notifyEmail,
+          replyTo: senderEmail || mailer.notifyEmail,
         })
       ),
     ]);
@@ -618,25 +507,15 @@ export async function sendWithdrawalEmails(
   receivedAt: string
 ): Promise<boolean> {
   try {
-    const apiKey = process.env.RESEND_API_KEY?.trim();
-    const notifyEmail = process.env.NOTIFY_EMAIL?.trim();
-    const from = senderAddress();
-    if (!apiKey || !notifyEmail || !from) {
-      console.error("withdrawal emails not configured");
-      return false;
-    }
+    const mailer = getMailer("withdrawal");
+    if (!mailer) return false;
 
-    const send = createSender(apiKey, from);
     const values: Record<string, unknown> = data;
-    const lines = WITHDRAWAL_FIELDS.flatMap((field) => {
-      const value = displayValue(field, values[field.name]);
-      return value === null ? [] : [`${field.label}: ${value}`];
-    });
+    const lines = answerLines(answers(WITHDRAWAL_FIELDS, values));
     const service = displayValue(WITHDRAWAL_FIELDS[2], data.service) ?? data.service;
     const copy = emails.withdrawalCoach;
 
-    const delivered = await send({
-      to: notifyEmail,
+    const delivered = await mailer.sendToErika({
       subject: `${copy.subjectPrefix} - ${data.full_name}, ${service}`,
       text: [
         copy.intro,
@@ -660,12 +539,10 @@ export async function sendWithdrawalEmails(
       ],
     };
     await attempt("withdrawal receipt", () =>
-      send({
+      mailer.sendToPublic({
         to: data.email,
         subject: emails.withdrawal.subject,
-        text: messageText(message),
-        html: messageHtml(message),
-        replyTo: notifyEmail,
+        message,
       })
     );
     return true;

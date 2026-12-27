@@ -1,74 +1,57 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   areApplicationsOpen,
   isCampListOpen,
+  isCoachingOpen,
   isCourseListOpen,
   isWaitlistOpen,
   openWaitlistInterests,
 } from "@/lib/enrollment";
 
-const original = {
-  waitlist: process.env.WAITLIST_OPEN,
-  applications: process.env.APPLICATIONS_OPEN,
-  course: process.env.COURSE_LIST_OPEN,
-  camp: process.env.CAMP_LIST_OPEN,
-};
-
-function setEnv(
-  name: "WAITLIST_OPEN" | "APPLICATIONS_OPEN" | "COURSE_LIST_OPEN" | "CAMP_LIST_OPEN",
-  value?: string
-) {
-  if (value === undefined) {
-    delete process.env[name];
-  } else {
-    process.env[name] = value;
-  }
-}
-
-afterEach(() => {
-  setEnv("WAITLIST_OPEN", original.waitlist);
-  setEnv("APPLICATIONS_OPEN", original.applications);
-  setEnv("COURSE_LIST_OPEN", original.course);
-  setEnv("CAMP_LIST_OPEN", original.camp);
-});
+afterEach(() => vi.unstubAllEnvs());
 
 describe("enrollment switches", () => {
-  it("keeps both open when nothing is set", () => {
-    setEnv("WAITLIST_OPEN");
-    setEnv("APPLICATIONS_OPEN");
-    expect(isWaitlistOpen()).toBe(true);
+  it("keeps applications open when nothing is set, so the waitlist is closed", () => {
+    vi.stubEnv("APPLICATIONS_OPEN", undefined);
+    vi.stubEnv("COACHING_OPEN", undefined);
     expect(areApplicationsOpen()).toBe(true);
+    expect(isCoachingOpen()).toBe(true);
+    expect(isWaitlistOpen()).toBe(false);
   });
 
   it("closes only on the value false, ignoring case and spaces", () => {
-    setEnv("WAITLIST_OPEN", " FALSE ");
+    vi.stubEnv("COACHING_OPEN", " FALSE ");
+    expect(isCoachingOpen()).toBe(false);
+    vi.stubEnv("COACHING_OPEN", "true");
+    expect(isCoachingOpen()).toBe(true);
+    vi.stubEnv("COACHING_OPEN", "no");
+    expect(isCoachingOpen()).toBe(true);
+  });
+
+  it("opens the waitlist when the monthly programs close, and keeps the rest open", () => {
+    vi.stubEnv("COACHING_OPEN", "false");
+    expect(areApplicationsOpen()).toBe(true);
+    expect(isWaitlistOpen()).toBe(true);
+    vi.stubEnv("COACHING_OPEN", "true");
     expect(isWaitlistOpen()).toBe(false);
-    setEnv("WAITLIST_OPEN", "true");
-    expect(isWaitlistOpen()).toBe(true);
-    setEnv("WAITLIST_OPEN", "no");
+  });
+
+  it("closes the monthly programs together with every application", () => {
+    vi.stubEnv("COACHING_OPEN", "true");
+    vi.stubEnv("APPLICATIONS_OPEN", "false");
+    expect(isCoachingOpen()).toBe(false);
     expect(isWaitlistOpen()).toBe(true);
   });
 
-  it("switches the waitlist and applications independently", () => {
-    setEnv("WAITLIST_OPEN", "true");
-    setEnv("APPLICATIONS_OPEN", "false");
-    expect(isWaitlistOpen()).toBe(true);
-    expect(areApplicationsOpen()).toBe(false);
-  });
-
-  it("keeps the course and camp lists open when nothing is set", () => {
-    setEnv("COURSE_LIST_OPEN");
-    setEnv("CAMP_LIST_OPEN");
+  it("leaves the course and camp lists on their own switches", () => {
+    vi.stubEnv("COURSE_LIST_OPEN", undefined);
+    vi.stubEnv("CAMP_LIST_OPEN", undefined);
     expect(isCourseListOpen()).toBe(true);
     expect(isCampListOpen()).toBe(true);
-  });
-
-  it("closes each list on its own switch", () => {
-    setEnv("WAITLIST_OPEN", "false");
-    setEnv("COURSE_LIST_OPEN", "true");
-    setEnv("CAMP_LIST_OPEN", "FALSE");
+    vi.stubEnv("COACHING_OPEN", "false");
+    vi.stubEnv("CAMP_LIST_OPEN", "FALSE");
     expect(openWaitlistInterests()).toEqual({
-      coaching: false,
+      coaching: true,
       video_course: true,
       camp: false,
     });

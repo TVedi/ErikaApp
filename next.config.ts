@@ -31,6 +31,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The PDFs attached to the letters are read from disk by these two functions.
+  outputFileTracingIncludes: {
+    "/api/stripe/webhook": ["./src/content/legal/pdf/*.pdf"],
+    "/decision/*": ["./src/content/legal/pdf/*.pdf"],
+  },
   async headers() {
     return [
       {
