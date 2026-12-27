@@ -45,7 +45,7 @@ export async function submitSpeakingInquiry(
     console.warn("speaking inquiry honeypot filled, nothing saved", {
       length: raw.website.trim().length,
     });
-    redirect("/thank-you");
+    redirect("/thank-you?for=speaking");
   }
 
   const parsed = speakingInquirySchema.safeParse(raw);
@@ -97,5 +97,5 @@ export async function submitSpeakingInquiry(
     return { error: GENERIC_ERROR };
   }
 
-  redirect("/thank-you");
+  redirect("/thank-you?for=speaking");
 }

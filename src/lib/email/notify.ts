@@ -101,11 +101,12 @@ function applicantMessage(fullName: string, location: string): Message {
 function guardianMessage(
   guardianName: string,
   athleteName: string,
+  location: string,
   copy: { greeting: string; body: readonly string[] } = emails.guardian
 ): Message {
   return {
     greeting: guardianName
-      ? copy.greeting.replace("{name}", firstName(guardianName))
+      ? copy.greeting.replace("{name}", firstName(guardianName, location))
       : "Hello,",
     paragraphs: copy.body.map((paragraph) =>
       paragraph.replace("{athlete}", athleteName)
@@ -207,7 +208,11 @@ export async function sendApplicationEmails(
 
     if (guardianEmail) {
       await attempt("guardian notification", async () => {
-        const message = guardianMessage(guardianName, String(data.full_name ?? ""));
+        const message = guardianMessage(
+          guardianName,
+          String(data.full_name ?? ""),
+          String(data.location ?? "")
+        );
         await mailer.sendToPublic({
           to: guardianEmail,
           subject: emails.guardian.subject.replace(
@@ -260,6 +265,7 @@ export async function sendBookingEmails(
         const message = guardianMessage(
           text(data.guardian_name),
           fullName,
+          text(data.location),
           emails.bookingGuardian
         );
         await mailer.sendToPublic({
@@ -421,9 +427,9 @@ function speakingCoachText(data: Record<string, unknown>): string {
   );
 }
 
-function speakingSenderMessage(fullName: string, eventName: string): Message {
+function speakingSenderMessage(fullName: string, eventName: string, location: string): Message {
   return {
-    greeting: emails.speakingSender.greeting.replace("{name}", firstName(fullName)),
+    greeting: emails.speakingSender.greeting.replace("{name}", firstName(fullName, location)),
     paragraphs: emails.speakingSender.body.map((paragraph) =>
       paragraph.replace("{event}", eventName)
     ),
@@ -450,7 +456,7 @@ export async function sendSpeakingInquiryEmails(
     await Promise.all([
       attempt("speaking confirmation", async () => {
         if (!senderEmail) return;
-        const message = speakingSenderMessage(fullName, eventName);
+        const message = speakingSenderMessage(fullName, eventName, String(data.location ?? ""));
         await mailer.sendToPublic({
           to: senderEmail,
           subject: emails.speakingSender.subject,

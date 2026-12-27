@@ -362,6 +362,8 @@ export const waitlist = {
     { value: "camp", label: "Training camps" },
   ] as const,
   interestClosed: "currently closed",
+  /** Beside "Coaching places" while people can simply apply. */
+  interestApply: "open now",
   interestRequired: "Please choose at least one list.",
   coachingApplyHint: "Coaching applications are open right now:",
   fullName: "Full name",
@@ -720,6 +722,11 @@ export const apply = {
 export const thankYou = {
   title: "Thank you for your application",
   body: "We’ll review your goals and follow up personally.",
+  /** After a speaking inquiry, in Erika's own voice like the form itself. */
+  speaking: {
+    title: "Thank you for your invitation",
+    body: "I will read the details of your event and write to you personally.",
+  },
 };
 
 export const welcome = {

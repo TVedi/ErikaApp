@@ -68,21 +68,19 @@ export default async function DecisionPage({
           </div>
         ))}
       </dl>
-      {note && <p className="coach-note">{note}</p>}
-      <div className="mt-8">
-        <DecisionForm
-          token={(await params).token}
-          to={recipientOf(inquiry)}
-          answer={(await searchParams).answer === "decline" ? "decline" : "accept"}
-          program={
-            isMonthlyService(inquiry.service_interest)
-              ? inquiry.service_interest
-              : "performance_coaching"
-          }
-          payable={MONTHLY_SERVICES.filter((service) => getMonthlyPaymentLink(service) !== null)}
-          deadline={formatDayAndTime(endOfEasternDay(new Date(), PLACE_KEPT_DAYS))}
-        />
-      </div>
+      <DecisionForm
+        token={(await params).token}
+        to={recipientOf(inquiry)}
+        answer={(await searchParams).answer === "decline" ? "decline" : "accept"}
+        program={
+          isMonthlyService(inquiry.service_interest)
+            ? inquiry.service_interest
+            : "performance_coaching"
+        }
+        payable={MONTHLY_SERVICES.filter((service) => getMonthlyPaymentLink(service) !== null)}
+        deadline={formatDayAndTime(endOfEasternDay(new Date(), PLACE_KEPT_DAYS))}
+        note={note}
+      />
     </CoachPage>
   );
 }

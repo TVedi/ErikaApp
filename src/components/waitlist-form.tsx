@@ -307,7 +307,12 @@ function WaitlistOpenForm({
                     <span>
                       {option.label}
                       {!isOpen && (
-                        <span className="waitlist-interest-closed"> · {waitlist.interestClosed}</span>
+                        <span className="waitlist-interest-closed">
+                          {" · "}
+                          {option.value === "coaching" && applicationsOpen
+                            ? waitlist.interestApply
+                            : waitlist.interestClosed}
+                        </span>
                       )}
                     </span>
                   </label>
