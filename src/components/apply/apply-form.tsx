@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { submitCoachingInquiry } from "@/app/actions/apply";
 import { TurnstileWidget } from "@/components/apply/turnstile-widget";
@@ -167,6 +167,14 @@ function ApplyFormInner({
   const [applicantEmail, setApplicantEmail] = useState("");
   const [guardianEmail, setGuardianEmail] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
+  const ageRef = useRef<HTMLInputElement>(null);
+
+  // An age typed before the page finished loading, or put back by the browser
+  // after a reload, fires no change event. Without this the form stays closed.
+  useEffect(() => {
+    const typed = ageRef.current?.value;
+    if (typed) setAge(typed);
+  }, []);
 
   /** Short form: only the first sections, then payment. */
   const isBooking = Boolean(bookingOpen) && service === TECHNIQUE_REVIEW;
@@ -248,6 +256,7 @@ function ApplyFormInner({
             {contact.fields.age}
           </FieldLabel>
           <Input
+            ref={ageRef}
             id="athlete_age"
             name="athlete_age"
             type="number"

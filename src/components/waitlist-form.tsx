@@ -165,8 +165,12 @@ function WaitlistOpenForm({
 
   function handleAgeContinue(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const value = Number(age);
-    if (!Number.isInteger(value)) return;
+    // Read from the form itself: an age typed before the page finished loading
+    // is not in the state yet, and must not count as "under 13".
+    const typed = String(new FormData(e.currentTarget).get("athlete_age") ?? "");
+    const value = Number(typed);
+    if (typed === "" || !Number.isInteger(value)) return;
+    setAge(typed);
     if (value < 13) {
       writeAgeGateLock();
       setStep("under13");
