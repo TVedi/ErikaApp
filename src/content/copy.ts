@@ -1219,7 +1219,7 @@ export const emails = {
     intro: "Thank you for signing up. You're on the list for:",
     lists: {
       coaching:
-        "• Coaching places: places are offered in the order people joined, and Erika will contact you as soon as one opens.",
+        "• Coaching places: I offer them in the order people joined, and I will write to you as soon as one opens.",
       video_course:
         "• Video course: you'll be among the first to hear when the course launches.",
       camp: "• Training camps: you'll hear first when dates and details for the Gainesville camps are announced.",
@@ -1233,7 +1233,7 @@ export const emails = {
     signedUp: "{athlete} has signed up for: {lists}.",
     guardianNote: "Because the athlete is under 18, you are named as the parent or guardian.",
     coachingNote:
-      "When a coaching place opens, Erika will contact you as well, and nothing begins without your involvement.",
+      "When a coaching place opens, I will write to you as well, and nothing begins without your involvement.",
     outro:
       "If this was not expected, or you would like the details removed, simply reply to this message.",
   },
@@ -1250,9 +1250,9 @@ export const emails = {
     subject: "An application has been submitted for {athlete}",
     greeting: "Hi {name},",
     body: [
-      "{athlete} has submitted an application for coaching with Erika Medveczky.",
-      "Because the athlete is under 18, you are named as the parent or guardian. Erika will be in touch to discuss whether the program is the right fit, and nothing begins without your involvement.",
-      "If this was not expected, simply reply to this message and let us know.",
+      "{athlete} has applied for coaching with me.",
+      "Because the athlete is under 18, you are named as the parent or guardian. I will write to you to discuss whether the program is the right fit, and nothing begins without your involvement.",
+      "If this was not expected, simply reply to this message and let me know.",
     ],
   },
   /** The parent's message when a Technique Review is booked for ages 13 to 17. */
@@ -1260,9 +1260,9 @@ export const emails = {
     subject: "A Technique Review has been requested for {athlete}",
     greeting: "Hi {name},",
     body: [
-      "A Technique Review with Erika Medveczky has been requested for {athlete}.",
+      "I have received a request for a Technique Review for {athlete}.",
       "Because the athlete is under 18, you are named as the parent or guardian. The agreement to our terms and the payment must come from you, and nothing begins without your involvement.",
-      "If this was not expected, simply reply to this message and let us know.",
+      "If this was not expected, simply reply to this message and let me know.",
     ],
   },
 
