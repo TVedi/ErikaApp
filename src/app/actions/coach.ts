@@ -54,6 +54,12 @@ export async function sendInvitation(
     const until = endOfEasternDay(new Date(), PLACE_KEPT_DAYS);
     const applyUrl = `${getLinkBase()}/invite/${createSignedToken("invite", entry.id, until)}`;
 
+    // Marked first: if that fails nothing goes out, so nobody gets the letter
+    // twice. A new invitation can be used again, also after an earlier application.
+    await stampWaitlistEntry(entry.id, {
+      invited_at: new Date().toISOString(),
+      applied_at: null,
+    });
     const sent = await sendLetter(to, {
       subject: subjects.invited(to),
       message: composedMessage(
@@ -61,12 +67,14 @@ export async function sendInvitation(
         invitedFacts(to, { applyUrl, deadline: formatDayAndTime(until) })
       ),
     });
-    if (!sent) return failed;
-    // A new invitation can be used again, also after an earlier application.
-    await stampWaitlistEntry(entry.id, {
-      invited_at: new Date().toISOString(),
-      applied_at: null,
-    });
+    if (!sent) {
+      // The letter did not go out, so the entry stays as it was.
+      await stampWaitlistEntry(entry.id, {
+        invited_at: entry.invited_at,
+        applied_at: entry.applied_at,
+      });
+      return failed;
+    }
     return { done: fill(copy.sent, { deadline: formatDayAndTimeHu(until) }) };
   } catch (err) {
     console.error("invitation failed", {
