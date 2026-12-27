@@ -1,10 +1,10 @@
 "use client";
 
-import { Fragment, Suspense, useEffect, useState } from "react";
-import Link from "next/link";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { submitCoachingInquiry } from "@/app/actions/apply";
 import { TurnstileWidget } from "@/components/apply/turnstile-widget";
+import { ConsentText } from "@/components/legal/consent-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,43 +19,8 @@ function isRequired(name: string) {
 }
 
 const SELECT_PLACEHOLDER = "Select an option";
-const PRIVACY_LINK_TEXT = "Privacy Policy";
-const privacyParts = applyV2.consents.privacy.split(PRIVACY_LINK_TEXT);
-
-const TERMS_LINKS = [
-  { text: "Terms of Service", href: "/terms" },
-  { text: "Refund Policy", href: "/refund-policy" },
-  { text: "Medical Disclaimer", href: "/medical-disclaimer" },
-] as const;
 
 type Option = { readonly value: string; readonly label: string };
-
-/** The first checkbox: its sentence with the three pages linked. */
-function TermsText() {
-  const parts = applyV2.consents.terms.split(
-    /(Terms of Service|Refund Policy|Medical Disclaimer)/
-  );
-  return (
-    <>
-      {parts.map((part, i) => {
-        const link = TERMS_LINKS.find((item) => item.text === part);
-        return link ? (
-          <Link
-            key={i}
-            href={link.href}
-            className="apply-inline-link"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {link.text}
-          </Link>
-        ) : (
-          <Fragment key={i}>{part}</Fragment>
-        );
-      })}
-    </>
-  );
-}
 
 function FieldLabel({
   htmlFor,
@@ -268,6 +233,7 @@ function ApplyFormInner({
   }
 
   const { contact, performance, trainingBackground, trainingEnvironment } = applyV2;
+  const consents = isMinor ? applyV2.consents.guardian : applyV2.consents;
 
   return (
     <form onSubmit={handleSubmit} className="apply-form space-y-6">
@@ -603,18 +569,17 @@ function ApplyFormInner({
         </>
       )}
 
-      <div className="apply-consent">
+      {/* Under 18 the parent agrees. A new age brings empty boxes with it. */}
+      <div key={isMinor ? "guardian" : "athlete"} className="apply-consent">
         <label className="apply-check-row apply-check-row-start">
           <input
             type="checkbox"
             name={isBooking ? "terms_accepted" : "medical_disclaimer_accepted"}
             required
             className="apply-checkbox"
-            {...englishPrompt(applyV2.consents.termsPrompt)}
+            {...englishPrompt(consents.termsPrompt)}
           />
-          <span>
-            <TermsText />
-          </span>
+          <ConsentText>{consents.terms}</ConsentText>
         </label>
         <label className="apply-check-row apply-check-row-start">
           <input
@@ -622,20 +587,9 @@ function ApplyFormInner({
             name="privacy_consent"
             required={isRequired("privacy_consent")}
             className="apply-checkbox"
-            {...englishPrompt("Please consent to us processing your information.")}
+            {...englishPrompt(consents.privacyPrompt)}
           />
-          <span>
-            {privacyParts[0]}
-            <Link
-              href="/privacy"
-              className="apply-inline-link"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {PRIVACY_LINK_TEXT}
-            </Link>
-            {privacyParts.slice(1).join(PRIVACY_LINK_TEXT)}
-          </span>
+          <ConsentText>{isBooking ? consents.privacyBooking : consents.privacy}</ConsentText>
         </label>
       </div>
 

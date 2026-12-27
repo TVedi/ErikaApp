@@ -113,8 +113,11 @@ export function invitedFacts(
 }
 
 export const subjects = {
-  accepted: (program: MonthlyService) =>
-    fill(emails.accepted.subject, { program: programName(program) }),
+  accepted: (to: Recipient, program: MonthlyService) =>
+    fill(to.minor ? emails.acceptedGuardian.subject : emails.accepted.subject, {
+      athlete: to.athleteFull,
+      program: programName(program),
+    }),
   declined: (to: Recipient) =>
     to.minor
       ? fill(emails.declinedGuardian.subject, { athlete: to.athleteFull })

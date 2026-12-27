@@ -374,6 +374,9 @@ export const waitlist = {
     "The parent or guardian email must be different from the athlete's.",
   consent:
     "I agree to be contacted by email about the lists I selected, and I have read the Privacy Policy.",
+  /** Under 18 the parent or guardian agrees. */
+  consentGuardian:
+    "I am the athlete's parent or legal guardian. I agree that the athlete and I may be contacted by email about the lists selected here, and I have read the Privacy Policy.",
   button: "Join Waitlist",
   submitting: "Joining…",
   successTitle: "You're on the list",
@@ -618,7 +621,7 @@ export const apply = {
   subtitle:
     "Tell us about your goals, level, and interests. Erika reviews every application personally.",
   minorNote:
-    "For athletes under 18, a parent or guardian must be involved before coaching begins.",
+    "For athletes under 18, a parent or guardian must be involved before coaching begins. Please fill in this form together: the parent or guardian agrees to the terms at the end.",
   fields: {
     fullName: "Full name",
     email: "Email",
@@ -1055,6 +1058,22 @@ export const applyV2 = {
       "Please confirm you agree to the Terms of Service, the Refund Policy and the Medical Disclaimer.",
     privacy:
       "I consent to Medveczky Performance processing my information to respond to this inquiry. See our Privacy Policy.",
+    /** A Technique Review is an order, not only an inquiry. */
+    privacyBooking:
+      "I consent to Medveczky Performance processing my information to provide the Technique Review. See our Privacy Policy.",
+    privacyPrompt: "Please consent to us processing your information.",
+    /** Under 18 the parent or guardian agrees (Terms of Service, section 25). */
+    guardian: {
+      terms:
+        "I am the athlete's parent or legal guardian. On the athlete's behalf, I have read and agree to the Terms of Service, the Refund Policy, including the EU right of withdrawal, and the Medical Disclaimer.",
+      termsPrompt:
+        "The parent or guardian needs to agree to the Terms of Service, the Refund Policy and the Medical Disclaimer.",
+      privacy:
+        "I consent to Medveczky Performance processing the athlete's information and mine to respond to this inquiry. See our Privacy Policy.",
+      privacyBooking:
+        "I consent to Medveczky Performance processing the athlete's information and mine to provide the Technique Review. See our Privacy Policy.",
+      privacyPrompt: "The parent or guardian needs to consent to us processing this information.",
+    },
   },
 
   noGuaranteeNotice:
@@ -1280,6 +1299,7 @@ export const emails = {
       "I will keep your place until {deadline}, Eastern Time. If you have a question before you decide, just reply to this email.",
   },
   acceptedGuardian: {
+    subject: "{athlete} has a place in {program}",
     intro:
       "I have read {athlete}'s application, and I would like to work with {athlete}. I am offering {athlete} a place in {program}.",
     includes: "The program includes: {includes}.",

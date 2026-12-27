@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { joinWaitlist } from "@/app/actions/waitlist";
 import { TurnstileWidget } from "@/components/apply/turnstile-widget";
+import { ConsentText } from "@/components/legal/consent-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { waitlist } from "@/content/copy";
@@ -13,9 +14,6 @@ import {
   isWaitlistInterest,
   type WaitlistInterest,
 } from "@/lib/waitlist-interests";
-
-const PRIVACY_LINK_TEXT = "Privacy Policy";
-const consentParts = waitlist.consent.split(PRIVACY_LINK_TEXT);
 
 /**
  * Once an age under 13 is entered, the gate stays closed for the rest of the
@@ -408,7 +406,10 @@ function WaitlistOpenForm({
             </>
           )}
 
-          <label className="apply-check-row apply-check-row-start waitlist-consent">
+          <label
+            key={isMinor ? "guardian" : "athlete"}
+            className="apply-check-row apply-check-row-start waitlist-consent"
+          >
             <input
               type="checkbox"
               name="privacy_consent"
@@ -416,13 +417,7 @@ function WaitlistOpenForm({
               className="apply-checkbox"
               {...englishPrompt("Please agree before joining the waitlist.")}
             />
-            <span>
-              {consentParts[0]}
-              <Link href="/privacy" className="apply-inline-link">
-                {PRIVACY_LINK_TEXT}
-              </Link>
-              {consentParts.slice(1).join(PRIVACY_LINK_TEXT)}
-            </span>
+            <ConsentText>{isMinor ? waitlist.consentGuardian : waitlist.consent}</ConsentText>
           </label>
 
           {/* Honeypot for bots. Fully hidden (display: none), so browser

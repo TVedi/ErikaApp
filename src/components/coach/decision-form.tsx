@@ -78,7 +78,7 @@ export function DecisionForm(props: DecisionFormProps) {
         // A new choice brings its own letter.
         key={accepting ? program : "decline"}
         to={to}
-        subject={accepting ? subjects.accepted(program) : subjects.declined(to)}
+        subject={accepting ? subjects.accepted(to, program) : subjects.declined(to)}
         text={accepting ? acceptedOpening(to, program) : declinedText(to)}
         facts={accepting ? acceptedFacts(to, program, { startUrl: "#", deadline }) : []}
         sendLabel={copy.send}

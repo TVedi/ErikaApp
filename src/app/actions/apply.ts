@@ -25,7 +25,10 @@ const GENERIC_ERROR = "Something went wrong. Please try again.";
  * Saved with every booking: what the first checkbox said. The row's created_at
  * is the time it was accepted.
  */
-const BOOKING_NOTE = `Technique Review booking, sent to payment. Accepted on the form: "${applyV2.consents.terms}"`;
+function bookingNote(isMinor: boolean): string {
+  const { terms, guardian } = applyV2.consents;
+  return `Technique Review booking, sent to payment. Accepted on the form: "${isMinor ? guardian.terms : terms}"`;
+}
 
 function getClientIp(headerStore: Headers): string {
   return (
@@ -194,7 +197,7 @@ async function bookTechniqueReview(
         athlete_level: data.athlete_level,
         service_interest: data.service_interest,
         event_focus: data.event_focus,
-        message: BOOKING_NOTE,
+        message: bookingNote(isMinor),
         medical_disclaimer_accepted: true,
         privacy_consent: true,
         status: "new",

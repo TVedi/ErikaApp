@@ -68,7 +68,7 @@ export async function sendDecision(
         return failed;
       }
       const sent = await sendLetter(to, {
-        subject: subjects.accepted(program),
+        subject: subjects.accepted(to, program),
         message: composedMessage(text, acceptedFacts(to, program, { startUrl, deadline })),
         legal: true,
       });

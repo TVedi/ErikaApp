@@ -1,17 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { submitSpeakingInquiry } from "@/app/actions/speaking";
 import { TurnstileWidget } from "@/components/apply/turnstile-widget";
+import { ConsentText } from "@/components/legal/consent-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { applyV2, speakingInvite } from "@/content/copy";
 
 const SELECT_PLACEHOLDER = "Select an option";
-const PRIVACY_LINK_TEXT = "Privacy Policy";
-const privacyParts = applyV2.consents.privacy.split(PRIVACY_LINK_TEXT);
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 const f = speakingInvite.fields;
 
@@ -183,14 +181,15 @@ export function SpeakingInviteForm({ turnstileSiteKey }: { turnstileSiteKey?: st
 
       <div className="apply-consent">
         <label className="apply-check-row apply-check-row-start">
-          <input type="checkbox" name="privacy_consent" required className="apply-checkbox" />
-          <span>
-            {privacyParts[0]}
-            <Link href="/privacy" className="apply-inline-link">
-              {PRIVACY_LINK_TEXT}
-            </Link>
-            {privacyParts.slice(1).join(PRIVACY_LINK_TEXT)}
-          </span>
+          <input
+            type="checkbox"
+            name="privacy_consent"
+            required
+            className="apply-checkbox"
+            onInvalid={(e) => e.currentTarget.setCustomValidity(applyV2.consents.privacyPrompt)}
+            onChange={(e) => e.currentTarget.setCustomValidity("")}
+          />
+          <ConsentText>{applyV2.consents.privacy}</ConsentText>
         </label>
       </div>
 
