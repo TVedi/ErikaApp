@@ -7,7 +7,7 @@ import { hero } from "@/content/copy";
 /**
  * Mobile-only homepage opening screen — full-bleed portrait, gold brand mark,
  * motto, a small link to the programs, gold scroll chevron (anchor only; no JS
- * scroll controller), and a thin gold edge that melts into the divider below.
+ * scroll controller).
  */
 export function MobileHomeSplash() {
   return (
@@ -25,7 +25,6 @@ export function MobileHomeSplash() {
       <div className="mobile-home-splash-veil" aria-hidden="true" />
       {/* Low-opacity noise over melt only — breaks 8-bit banding (normal blend). */}
       <div className="mobile-home-splash-dither" aria-hidden="true" />
-      <div className="mobile-home-splash-edge" aria-hidden="true" />
 
       {/* The desktop hero and its h1 are display: none on phones. */}
       <h1 className="sr-only">{hero.title}</h1>
