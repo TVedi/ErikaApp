@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BrandMark } from "@/components/layout/brand-mark";
+import { LinkButton } from "@/components/ui/link-button";
 import { hero } from "@/content/copy";
 
 /**
  * Mobile-only homepage opening screen — full-bleed portrait, gold brand mark,
- * cream motto, coral scroll chevron (anchor only; no JS scroll controller).
+ * motto, a small link to the programs, gold scroll chevron (anchor only; no JS
+ * scroll controller), and a thin gold edge that melts into the divider below.
  */
 export function MobileHomeSplash() {
   return (
@@ -23,6 +25,10 @@ export function MobileHomeSplash() {
       <div className="mobile-home-splash-veil" aria-hidden="true" />
       {/* Low-opacity noise over melt only — breaks 8-bit banding (normal blend). */}
       <div className="mobile-home-splash-dither" aria-hidden="true" />
+      <div className="mobile-home-splash-edge" aria-hidden="true" />
+
+      {/* The desktop hero and its h1 are display: none on phones. */}
+      <h1 className="sr-only">{hero.title}</h1>
 
       <Link
         href="/"
@@ -35,6 +41,12 @@ export function MobileHomeSplash() {
       <div className="mobile-home-splash-bottom">
         <span className="mobile-home-splash-rule" aria-hidden="true" />
         <p className="mobile-home-splash-slogan">{hero.mobileOpeningSlogan}</p>
+        <LinkButton
+          href="/pricing"
+          className="btn-cta-primary mobile-home-splash-programs"
+        >
+          {hero.mobileOpeningProgramsLabel}
+        </LinkButton>
         <a
           href="#who-its-for-heading"
           className="mobile-home-splash-scroll"

@@ -6,7 +6,7 @@ import { launch } from "@/content/copy";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Video Course | Medveczky Performance",
+  title: "Video Course",
   description: launch.videoCourse.body,
 };
 

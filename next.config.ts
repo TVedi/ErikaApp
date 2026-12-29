@@ -36,6 +36,14 @@ const nextConfig: NextConfig = {
     "/api/stripe/webhook": ["./src/content/legal/pdf/*.pdf"],
     "/decision/*": ["./src/content/legal/pdf/*.pdf"],
   },
+  // Addresses people and AI agents guess from the menu names.
+  async redirects() {
+    return [
+      { source: "/programs", destination: "/pricing", permanent: true },
+      { source: "/coaching", destination: "/pricing", permanent: true },
+      { source: "/course", destination: "/video-course", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

@@ -17,17 +17,20 @@ function parseQty(finalText: string): { value: number; suffix: string } | null {
 /**
  * One-shot count-up on first IntersectionObserver reveal.
  * prefers-reduced-motion → final text immediately. Replay-safe (fires once).
+ * The final text never leaves the page: while counting it is only invisible, and
+ * CSS paints the running number over it from data-counting. A reader that takes
+ * the text halfway (crawler, AI agent, screen reader) gets "8×", never "0×".
  */
 export function CountUpQty({ finalText, className }: CountUpQtyProps) {
   const parsed = parseQty(finalText);
   const ref = useRef<HTMLSpanElement>(null);
   const startedRef = useRef(false);
-  const [display, setDisplay] = useState(finalText);
+  const [counting, setCounting] = useState<string | null>(null);
 
   useEffect(() => {
     const qty = parseQty(finalText);
     if (!qty) {
-      setDisplay(finalText);
+      setCounting(null);
       return;
     }
 
@@ -36,18 +39,17 @@ export function CountUpQty({ finalText, className }: CountUpQtyProps) {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
-      setDisplay(finalText);
+      setCounting(null);
       startedRef.current = true;
       return;
     }
 
-    // Keep the final value until the number is about to scroll into view, so
-    // readers that never scroll (crawlers, AI agents) still see real values.
+    // Show the final value until the number is about to scroll into view.
     const prep = new IntersectionObserver(
       (entries) => {
         if (!entries[0]?.isIntersecting || startedRef.current) return;
         prep.disconnect();
-        setDisplay(`0${qty.suffix}`);
+        setCounting(`0${qty.suffix}`);
       },
       { threshold: 0, rootMargin: "0px 0px 25% 0px" },
     );
@@ -67,11 +69,11 @@ export function CountUpQty({ finalText, className }: CountUpQtyProps) {
         const tick = (now: number) => {
           const t = Math.min(1, (now - start) / duration);
           if (t >= 1) {
-            setDisplay(finalText);
+            setCounting(null);
             return;
           }
           const n = Math.round(easeOut(t) * qty.value);
-          setDisplay(`${n}${qty.suffix}`);
+          setCounting(`${n}${qty.suffix}`);
           requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
@@ -94,7 +96,8 @@ export function CountUpQty({ finalText, className }: CountUpQtyProps) {
   return (
     <span
       ref={ref}
-      className={className}
+      className={className ? `count-up-qty ${className}` : "count-up-qty"}
+      data-counting={counting ?? undefined}
       style={{
         fontVariantNumeric: "tabular-nums",
         display: "inline-block",
@@ -102,7 +105,7 @@ export function CountUpQty({ finalText, className }: CountUpQtyProps) {
         textAlign: "left",
       }}
     >
-      {display}
+      <span className="count-up-qty-final">{finalText}</span>
     </span>
   );
 }

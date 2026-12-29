@@ -221,6 +221,7 @@ alter table public.coaching_inquiries add column if not exists stripe_customer_i
 alter table public.waitlist
   add column if not exists invited_at timestamptz,
   add column if not exists applied_at timestamptz;
+grant update (invited_at, applied_at) on public.waitlist to service_role;
 ```
 
 | Variable | Description |

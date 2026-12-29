@@ -34,6 +34,8 @@ export const hero = {
   mobileOpeningSlogan: "Your choice, your chance.",
   mobileOpeningImageAlt: "Erika Medveczky",
   mobileOpeningScrollLabel: "Scroll to explore",
+  /** Small button between the slogan and the arrow on the mobile opening screen. */
+  mobileOpeningProgramsLabel: "View Programs",
 };
 
 /**
@@ -478,7 +480,7 @@ export const pricing = {
 };
 
 export const camps = {
-  metaTitle: "Training Camps | Medveczky Performance",
+  metaTitle: "Training Camps",
   metaDescription:
     "Small-group sprint kayak camps in Gainesville, Georgia, with Olympian and 8× World Champion Erika Medveczky.",
   eyebrow: "Future in-person training",
@@ -805,7 +807,7 @@ export const nav = {
 };
 
 export const speaking = {
-  metaTitle: "Corporate Speaking | Erika Medveczky",
+  metaTitle: "Corporate Speaking",
   metaDescription:
     "World-class performance speaking for companies, leadership teams and events, from Olympian and 8× World Champion Erika Medveczky.",
   eyebrow: "For companies, leadership teams, and events",
@@ -846,7 +848,7 @@ export const speaking = {
 };
 
 export const speakingInvite = {
-  metaTitle: "Invite Erika to Speak | Erika Medveczky",
+  metaTitle: "Invite Erika to Speak",
   metaDescription:
     "Tell Erika Medveczky about your event: company events, leadership sessions, conferences and team experiences.",
   eyebrow: "Speaking",
@@ -889,6 +891,9 @@ export const speakingInvite = {
  */
 export const applyV2 = {
   requiredNote: "Fields marked with an asterisk (*) are required.",
+
+  /** Under the page intro: the age box is the only field until it is filled in. */
+  ageFirstHint: "Enter your age to open the rest of the form.",
 
   /** The short Technique Review form, shown while its payment link is set. */
   booking: {
